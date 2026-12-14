@@ -262,6 +262,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg0);color:var(-
 .tk-item .dd::after{display:none}
 .tk-item em{font-style:normal;color:var(--muted);margin-left:12px;font-weight:500}
 .tk-sep{color:#8fb3ff;font-size:18px}
+/* AI credits (MTRX OS → Firestore tv_board/credits) — fixed at the right end of the ticker */
+.tk-cr{flex:none;height:100%;display:none;align-items:center;gap:18px;padding:0 20px 0 18px;border-left:1px solid var(--card-line);background:rgba(8,12,40,.55);white-space:nowrap}
+.tk-cr.on{display:flex}
+.tk-cr .crl{font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--muted)}
+.tk-cr .crs{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:700;letter-spacing:.08em;color:#c9d4ff}
+.tk-cr .crs b{font-size:22px;font-weight:800;color:#fff;letter-spacing:0;font-variant-numeric:tabular-nums}
+.tk-cr .crs i{font-style:normal;font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+.tk-cr .crlow{font-size:15px;font-weight:700;color:#fff;background:rgba(255,77,109,.85);border-radius:8px;padding:2px 8px;letter-spacing:0}
+.tk-cr.old{opacity:.55}
 
 /* ---------- TV lite mode (ค่าเริ่มต้น) — ?fx=full เปิดเอฟเฟกต์เต็ม ---------- */
 html:not(.fx-full) #bg i{animation:none;will-change:auto}
@@ -702,6 +711,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
   <div class="ticker">
     <div class="tk-lbl">UPCOMING</div>
     <div class="tk-view"><div class="tk-track" id="tk"></div></div>
+    <div class="tk-cr" id="tkCr"></div>
   </div>
 
   <div class="notes" id="notes"></div>
@@ -714,7 +724,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261214-172957';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261214-173614';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2020,6 +2030,53 @@ function startReviewWatch() {
 }
 startReviewWatch();
 startPosterWatch();
+
+/* ======================= AI credits — MTRX OS → Firestore tv_board/credits =======================
+   { updatedAt, accounts: { BKK: { higgsfield: { credits, plan, at }, magnific: {...} }, ... } }
+   ?credits=0 hides it · ?crlow=N = an account under N credits shows red (default 200) */
+const CR_LOW = +(P.get('crlow') || 200);
+const CR_NAME = { higgsfield: 'HIGGSFIELD', magnific: 'MAGNIFIC' };
+function renderCredits(d) {
+  const el = $('tkCr');
+  const acc = d && d.accounts && typeof d.accounts === 'object' ? d.accounts : null;
+  const by = {};
+  if (acc) Object.keys(acc).forEach(a => {
+    const svc = acc[a] || {};
+    Object.keys(svc).forEach(s => {
+      const v = svc[s] && +svc[s].credits;
+      if (!isFinite(v)) return;
+      (by[s] = by[s] || { sum: 0, n: 0, low: [] });
+      by[s].sum += v; by[s].n++;
+      if (v < CR_LOW) by[s].low.push([a, v]);
+    });
+  });
+  const keys = Object.keys(by).sort((a, b) => (CR_NAME[a] ? 0 : 1) - (CR_NAME[b] ? 0 : 1) || a.localeCompare(b));
+  if (!keys.length) { el.className = 'tk-cr'; el.innerHTML = ''; return; }
+  const n = v => Math.round(v).toLocaleString('en-US');
+  el.innerHTML = '<span class="crl">AI CREDITS</span>' + keys.map(s => {
+    const g = by[s];
+    return '<span class="crs">' + esc(CR_NAME[s] || s.toUpperCase()) + '<b>' + n(g.sum) + '</b><i>' + g.n + ' บัญชี</i>' +
+      g.low.sort((x, y) => x[1] - y[1]).slice(0, 2).map(x => '<span class="crlow">' + esc(x[0]) + ' ' + n(x[1]) + '</span>').join('') + '</span>';
+  }).join('');
+  const at = d.updatedAt ? Date.parse(d.updatedAt) : NaN;
+  el.className = 'tk-cr on' + (isFinite(at) && Date.now() - at > 12 * 3600e3 ? ' old' : '');   // older than 12 h = dimmed
+}
+function startCreditsWatch() {
+  if (P.get('credits') === '0') return;
+  if (P.get('demo') === 'credits') {
+    renderCredits({ updatedAt: new Date().toISOString(), accounts: {
+      BKK: { higgsfield: { credits: 4210 }, magnific: { credits: 18000 } }, BKK02: { higgsfield: { credits: 150 }, magnific: { credits: 2400 } },
+      BKK03: { higgsfield: { credits: 980 } }, BKK04: { magnific: { credits: 90 } } } });
+    return;
+  }
+  try {
+    if (!window.firebase || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    firebase.firestore().doc('tv_board/credits').onSnapshot(snap => {
+      try { renderCredits(snap.exists ? snap.data() : null); } catch (e) { console.error(e); }
+    }, err => console.error('CREDITS', err));
+  } catch (e) { console.error(e); }
+}
+startCreditsWatch();
 
 refresh();
 // ทดสอบโปสเตอร์: ?demo=posters — โปสเตอร์ปลอม (SVG ในเครื่อง ไม่โหลดจากเน็ต) ให้ 3 โชว์ถัดไป
