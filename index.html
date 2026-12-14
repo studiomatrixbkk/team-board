@@ -714,7 +714,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261005-180808';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261214-172957';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -837,6 +837,18 @@ function parseShowDate(s) {
       mons.push({ v: MONTHS[w], pos: t.index });
     }
   }
+  // no year written ("19 Dec", "24 DEC - 10 JAN"): take the year that puts the start nearest today
+  if (!years.length && mons.length && days.length) {
+    const t0 = today0(), y = t0.getFullYear();
+    let best = null;
+    for (const yy of [y - 1, y, y + 1]) {
+      const d = new Date(yy, mons[0].v, days[0]);
+      if (!best || Math.abs(d - t0) < Math.abs(best - t0)) best = d;
+    }
+    const end = new Date(best.getFullYear(), mons[mons.length - 1].v, days[days.length - 1]);
+    if (end < best) end.setFullYear(end.getFullYear() + 1);
+    return { start: best, end: end };
+  }
   if (years.length && mons.length && days.length) {
     const sm = mons[0].v, em = mons[mons.length - 1].v;
     let sy = years[0].v;
@@ -878,8 +890,9 @@ function parseSheet(rows, gid) {
     const c = i => (r[i] || '').trim();
     if (!title) { const t = r.find(x => /CHECKLIST/i.test(x)); if (t) { title = t.trim(); continue; } }
     const d = c(3);
-    if (/^\d{2,4}\s*_/.test(d)) {
-      p = { key: gid + ':' + d, code: d.split('_')[0].trim(), name: d.replace(/^\d+\s*_\s*/, ''), flag: c(0).toUpperCase(), meta: {}, stages: null, tasks: [] };
+    // "065_NAME", also a code not given yet: "06..._WHITE PARTY 2026"
+    if (/^\d{2,4}[.\s]*_/.test(d)) {
+      p = { key: gid + ':' + d, code: d.split('_')[0].trim(), name: d.replace(/^\d+[.\s]*_\s*/, ''), flag: c(0).toUpperCase(), meta: {}, stages: null, tasks: [] };
       projects.push(p); continue;
     }
     if (!p) continue;
