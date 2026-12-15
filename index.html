@@ -843,7 +843,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261215-225247';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261215-225802';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2376,7 +2376,7 @@ async function msMove(x, pose) {
 }
 /* voice — Mimi's recorded clips (ElevenLabs v4, mascot/voice/<id>.mp3), stitched: ['b1', N(5), P('PIDE')].
    ?voice=0 mutes, ?vol=0.6 sets the volume. Browsers may block sound until someone touches the page once. */
-// voice per character: Mimi muted for now (owner 2026-12-15), Sing talks. ?voice=1 all on, ?voice=0 all off.
+// voice per character (mimi.json / sing.json "voice": true). ?voice=1 all on, ?voice=0 all off.
 const MS_VOICE_ON = P.get('voice') !== '0' && P.get('mascotSkin') !== 'robot';
 function msVoiceOn() { const m = MS_SP.m; return MS_VOICE_ON && !!m && (P.get('voice') === '1' || !!m.voice); }
 const MS_VNAMES = ['EARTH', 'JOE', 'KWANG', 'PIDE', 'LITTLE', 'SNOOK', 'LIN', 'KIK', 'PYM', 'BEE', 'PALM'];

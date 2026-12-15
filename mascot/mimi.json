@@ -278,5 +278,7 @@
    "hold": true,
    "py": 0.9648
   }
- }
+ },
+ "voice": true,
+ "vdir": "voice"
 }
