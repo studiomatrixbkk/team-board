@@ -695,19 +695,21 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 #mascot .say .meter{display:block;height:12px;margin-top:10px;border-radius:6px;background:#e7ebff;overflow:hidden}
 #mascot .say .meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff9a3d,#ff6a00)}
 /* sprite mode (mascot/mimi.json loaded): the AutoSprite character replaces the svg robot */
-#mascot .spr{position:absolute;left:50%;bottom:0;display:none;background-repeat:no-repeat;transform:translateX(-50%)}
+#mascot .spr{position:absolute;left:50%;bottom:0;display:none;transform-origin:0 100%;will-change:transform}
+#mascot .spr .fl,#msGlass .fl{width:100%;height:100%;overflow:hidden}
+#mascot.sprite.left .spr .fl{transform:scaleX(-1)}
+#mascot .spr img,#msGlass img{display:block;max-width:none;will-change:transform}
 #mascot.sprite .spr{display:block}
 #mascot.sprite svg{display:none}
-#mascot.sprite.left .spr{transform:translateX(-50%) scaleX(-1)}
 #mascot.sprite.walk .mb,#mascot.sprite.dance .mb,#mascot.sprite.jump .mb,#mascot.sprite.sleep .mb{animation:none}
 #mascot.sprite .say{bottom:var(--msH,290px)}
 #mascot.sprite .cf{top:-120px}
 #mascot .cf{position:absolute;left:66px;top:40px;width:0;height:0}
 /* gimmick: Mimi jumps at the screen and sticks to the glass */
-#msGlass{position:absolute;left:0;top:0;z-index:23;pointer-events:none;visibility:hidden;background-repeat:no-repeat;}
+#msGlass{position:absolute;left:0;top:0;z-index:23;pointer-events:none;visibility:hidden;transform-origin:0 0;will-change:transform}
 #msGlass.on{visibility:visible}
 #msFx{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:24;pointer-events:none;overflow:hidden}
-#msFx .pp{position:absolute;width:230px;height:280px;margin:-140px 0 0 -115px;opacity:0;filter:blur(1.5px);animation:msPrint 7s ease-out forwards}
+#msFx .pp{position:absolute;width:230px;height:280px;margin:-140px 0 0 -115px;opacity:0;animation:msPrint 7s ease-out forwards}
 #msFx .pp svg{width:100%;height:100%}
 @keyframes msPrint{0%{opacity:0}6%{opacity:.85}45%{opacity:.6}100%{opacity:0}}
 #msFx .fog{position:absolute;width:520px;height:340px;margin:-170px 0 0 -260px;border-radius:50%;opacity:0;
@@ -832,7 +834,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261215-222045';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261215-222410';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2221,21 +2223,28 @@ function msPose() {
           : c.contains('wave') ? 'wave' : c.contains('point') ? 'point' : MS_SP.talking ? 'talk' : 'idle';
   msAnim(k);
 }
+function spBox(el, a, base) {   // el > .fl > img (sheet at native size)
+  let fl = el.firstChild;
+  if (!fl || !fl.classList || !fl.classList.contains('fl')) { el.innerHTML = '<div class="fl"><img alt=""></div>'; fl = el.firstChild; }
+  const img = fl.firstChild;
+  if (img.getAttribute('data-f') !== a.file) { img.src = base + a.file; img.setAttribute('data-f', a.file); }
+  el.style.width = el.style.height = a.cell + 'px';
+  img.style.width = a.cols * a.cell + 'px'; img.style.height = a.rows * a.cell + 'px';
+  return img;
+}
+function spDraw(img, a, i) {
+  img.style.transform = 'translate3d(' + -((i % a.cols) * a.cell) + 'px,' + -(Math.floor(i / a.cols) * a.cell) + 'px,0)';
+}
 function msAnim(k) {
   const M = MS_SP.m, a = M && (M.anims[k] || M.anims.idle);
   if (!a || MS_SP.cur === k) return;
   MS_SP.cur = k; MS_SP.i = 0;
   clearInterval(MS_SP.t);
-  const el = $('msSpr'), S = M.h / a.cell;               // scale: one cell → display box
-  el.style.width = el.style.height = Math.round(a.cell * S) + 'px';
-  el.style.marginBottom = -Math.round((1 - a.py) * a.cell * S) + 'px';   // feet (pivot) on the ground line
-  el.style.backgroundImage = 'url(' + M.base + a.file + ')';
-  el.style.backgroundSize = Math.round(a.cols * a.cell * S) + 'px ' + Math.round(a.rows * a.cell * S) + 'px';
-  const draw = () => {
-    const i = MS_SP.i;
-    el.style.backgroundPosition = -Math.round((i % a.cols) * a.cell * S) + 'px ' + -Math.round(Math.floor(i / a.cols) * a.cell * S) + 'px';
-  };
-  draw();
+  const el = $('msSpr'), S = M.h / a.cell, img = spBox(el, a, M.base);
+  // centre on the mascot box, scale one cell to M.h, feet (pivot) on the ground line
+  el.style.transform = 'translate3d(' + Math.round(66 - a.cell * S / 2) + 'px,' + Math.round((1 - a.py) * a.cell * S) + 'px,0) scale(' + S + ')';
+  el.style.left = '0px';
+  spDraw(img, a, 0);
   MS_SP.t = setInterval(() => {
     if (!$('mascot').classList.contains('on')) return;
     if (++MS_SP.i >= a.n) {
@@ -2243,7 +2252,7 @@ function msAnim(k) {
       else if (a.hold) { MS_SP.i = a.n - 1; clearInterval(MS_SP.t); }
       else { MS_SP.i = a.n - 1; clearInterval(MS_SP.t); const c = $('mascot').classList; c.remove('wave'); c.remove('point'); MS_SP.cur = ''; msPose(); return; }
     }
-    draw();
+    spDraw(img, a, MS_SP.i);
   }, 1000 / (a.fps || 12));
 }
 const MS_PALM = '<svg viewBox="0 0 230 280"><g fill="rgba(235,242,255,.55)" stroke="rgba(255,255,255,.35)" stroke-width="3">' +
@@ -2251,8 +2260,7 @@ const MS_PALM = '<svg viewBox="0 0 230 280"><g fill="rgba(235,242,255,.55)" stro
   '<rect x="62" y="40" width="30" height="110" rx="15" transform="rotate(-14 77 95)"/><rect x="98" y="20" width="31" height="122" rx="15"/>' +
   '<rect x="134" y="30" width="30" height="115" rx="15" transform="rotate(10 149 88)"/><rect x="165" y="70" width="27" height="92" rx="13" transform="rotate(24 178 116)"/></g></svg>';
 function msSmudge(gel, a) {   // palm prints + breath fog left on the glass where she hit it
-  const fx = $('msFx'), r = gel.getBoundingClientRect(), st = $('stage').getBoundingClientRect(), k = 1920 / st.width;
-  const bx = (r.left - st.left) * k, by = (r.top - st.top) * k, W = r.width * k, H = r.height * k;
+  const fx = $('msFx'), bx = 0, by = gel._top || 0, W = 1920, H = 1920;
   const pts = a.prints || [[0.2, 0.32], [0.8, 0.32]], fog = a.fog || [0.5, 0.55];
   let h = '<i class="gl"></i>';
   pts.forEach((p, j) => { h += '<div class="pp" style="left:' + Math.round(bx + p[0] * W) + 'px;top:' + Math.round(by + p[1] * H) + 'px;transform:scale(' + (j ? 1 : -1) * W / 1000 + ',' + W / 1000 + ')">' + MS_PALM + '</div>'; });
@@ -2264,21 +2272,18 @@ function msGlass(k) {
   const M = MS_SP.m, a = M && M.anims[k];
   if (!a) return Promise.resolve(false);
   // the square clip is as wide as the screen, so its edges fall exactly on the TV's edges (she is "on the glass")
-  const el = $('msGlass'), H = 1920, S = H / a.cell;
-  el.style.left = '0px';
-  el.style.top = Math.round(540 - H * (a.cy || 0.48)) + 'px';   // cy = the cell row that lands on the screen's middle
-  el.style.width = el.style.height = H + 'px';
-  el.style.backgroundImage = 'url(' + M.base + a.file + ')';
-  el.style.backgroundSize = Math.round(a.cols * a.cell * S) + 'px ' + Math.round(a.rows * a.cell * S) + 'px';
+  const el = $('msGlass'), H = 1920, S = H / a.cell, img = spBox(el, a, M.base);
+  el._top = Math.round(540 - H * (a.cy || 0.48));   // cy = the cell row that lands on the screen's middle
+  el.style.transform = 'translate3d(0,' + el._top + 'px,0) scale(' + S + ')';
   let i = 0;
-  const draw = () => { el.style.backgroundPosition = -Math.round((i % a.cols) * a.cell * S) + 'px ' + -Math.round(Math.floor(i / a.cols) * a.cell * S) + 'px'; };
+  const draw = () => spDraw(img, a, i);
   draw(); el.classList.add('on');
   const hit = Math.round(a.n * (a.hit || 0.35));
   const hold = Math.round(a.n * (a.holdAt || 0.45));     // stay stuck on the glass a moment
   return new Promise(res => {
     const step = () => {
       if (++i >= a.n) { el.classList.remove('on'); res(true); return; }
-      if (i === hit) { const w = $('world'); w.classList.remove('thud'); void w.offsetWidth; w.classList.add('thud'); msSmudge(el, a); }
+      if (i === hit) msSmudge(el, a);
       draw();
       setTimeout(step, i === hold ? (a.holdMs || 1800) : 1000 / (a.fps || 12));
     };
@@ -2317,7 +2322,7 @@ function msPlace(x) {
   MS.x = x; void el.offsetWidth;
 }
 async function msMove(x, pose) {
-  const el = $('mascot'), ms = Math.max(300, Math.abs(x - MS.x) / (MS_SP.m ? 0.17 : 0.3));   // px per ms: sprite walks ~170 px/s, robot ~300
+  const el = $('mascot'), ms = Math.max(300, Math.abs(x - MS.x) / (MS_SP.m ? 0.17 * MS_SP.m.h / 280 : 0.3));   // px per ms: sprite walks ~170 px/s, robot ~300
   el.classList.toggle('left', x < MS.x);
   msSet('walk ' + (pose || ''));
   el.style.transition = 'transform ' + Math.round(ms) + 'ms linear,opacity .35s';
@@ -2326,13 +2331,53 @@ async function msMove(x, pose) {
   await msWait(ms);
   msSet(pose || '');
 }
+/* voice — the browser's Thai voice, pitched up; ?voice=0 mutes, ?vol=0.6 sets the volume.
+   Browsers only allow speech after someone has touched the page once (TV: one click / remote OK). */
+const MS_VOICE_ON = P.get('voice') !== '0' && 'speechSynthesis' in window;
+let MS_VOICE = null;
+function msPickVoice() {
+  const vs = speechSynthesis.getVoices() || [];
+  MS_VOICE = vs.filter(v => /^th/i.test(v.lang)).sort((a, b) => (/google/i.test(b.name) ? 1 : 0) - (/google/i.test(a.name) ? 1 : 0))[0] || null;
+}
+if (MS_VOICE_ON) {
+  msPickVoice();
+  speechSynthesis.onvoiceschanged = msPickVoice;
+  const unlock = () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} };
+  document.addEventListener('click', unlock, { once: true });
+  document.addEventListener('keydown', unlock, { once: true });
+}
+const MS_SAYNAME = { EARTH: 'เอิร์ธ', JOE: 'โจ', LITTLE: 'ลิตเติ้ล', KWANG: 'กวาง', SNOOK: 'สนุ๊ก', LIN: 'หลิน', PIDE: 'ไพด์' };
+const MS_SAYTAG = { 'NEXT SHOW': 'โชว์ต่อไป', 'URGENT': 'งานด่วน' };
+function msSpeakText(html) {
+  let t = html.replace(/<span class="meter">.*?<\/span>/g, '')
+              .replace(/<span class="tag"[^>]*>(.*?)<\/span>/g, (m, x) => (MS_SAYTAG[x] || x) + ' ')
+              .replace(/<[^>]+>/g, '');
+  const ta = document.createElement('textarea'); ta.innerHTML = t; t = ta.value;
+  t = t.replace(/[☀-➿️‍]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g, '').replace(/[~…]/g, ' ');
+  return t.replace(/\b[A-Z][A-Z]+\b/g, w => MS_SAYNAME[w] || w.charAt(0) + w.slice(1).toLowerCase()).replace(/\s+/g, ' ').trim();
+}
+function msSpeak(html) {
+  return new Promise(res => {
+    if (!MS_VOICE_ON) { res(false); return; }
+    let done = false;
+    const fin = ok => { if (!done) { done = true; res(ok); } };
+    try {
+      const u = new SpeechSynthesisUtterance(msSpeakText(html));
+      u.lang = 'th-TH'; if (MS_VOICE) u.voice = MS_VOICE;
+      u.pitch = +(P.get('pitch') || 1.6); u.rate = +(P.get('rate') || 1.05); u.volume = Math.min(1, +(P.get('vol') || 1));
+      u.onend = () => fin(true); u.onerror = () => fin(false);
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(() => fin(true), 16000);
+    } catch (e) { fin(false); }
+  });
+}
 async function msSay(html, hold) {
   const b = $('msSay'), el = $('mascot');
   el.classList.toggle('flipsay', MS.x > 1180);
   b.innerHTML = html;
   b.classList.add('on');
   MS_SP.talking = true; msPose();
-  await msWait(hold || Math.min(8500, 2800 + b.textContent.length * 60));
+  await Promise.all([msWait(hold || Math.min(8500, 2800 + b.textContent.length * 60)), msSpeak(html)]);   // the bubble stays until she has finished talking
   b.classList.remove('on');
   MS_SP.talking = false; msPose();
   await msWait(320);
