@@ -832,7 +832,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261215-220930';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261215-221415';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2196,7 +2196,7 @@ startCreditsWatch();
    ?mascot=0 off · ?mascotMin=N minutes between visits (default 6) · ?mgoal=N daily goal (default 5)
    ?demo=mascot every act one after another */
 const MS_ON = P.get('mascot') !== '0';
-const MS_MIN = Math.max(1, +(P.get('mascotMin') || 6));
+const MS_MIN = Math.max(1, +(P.get('mascotMin') || 2.5));   // minutes between visits
 const MS_DEMO = P.get('demo') === 'mascot';
 const MS_GOAL = Math.max(1, +(P.get('mgoal') || 5));
 const MS = { x: -300, busy: false, q: [], last: '', demoI: 0 };
@@ -2529,6 +2529,17 @@ async function msVisit() {
       msPlace(Math.random() < 0.5 ? -340 : 2200); el.classList.add('on'); await msMove(x);
     }
     for (const a of acts) { await msQuiet(); await a(); }
+    // stay a while: wander to another spot, hang around, say something else (2-3 topics per visit)
+    const more = job ? 1 : 1 + Math.floor(Math.random() * 2);
+    for (let r = 0; r < more; r++) {
+      await msWait(1200 + Math.random() * 1500);
+      if (Math.random() < 0.5) { const cute = msCute(); if (cute.length) await msDo(msPickOne(cute), 400); }
+      await msQuiet();
+      await msMove(Math.max(200, Math.min(1500, MS.x + (Math.random() < 0.5 ? -1 : 1) * (300 + Math.random() * 500))));
+      await msWait(800 + Math.random() * 1200);
+      const next = msPick(msData());
+      for (const a of next) { await msQuiet(); await a(); }
+    }
     const cute = msCute();
     if (cute.length && (MS_DEMO || Math.random() < 0.45)) { msSet(''); await msDo(msPickOne(cute), 300); }
     if (Math.random() < 0.3) { msSet('sink'); await msWait(520); }
