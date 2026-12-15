@@ -638,6 +638,87 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 .confetti i{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:2px;opacity:0}
 .toast.show .confetti i{animation:burst 1.3s .35s cubic-bezier(.1,.8,.3,1) forwards}
 @keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+
+/* ---------- mascot "น้องเอ็ม" — walks on the ticker every few minutes, talks to the team ---------- */
+#mascot{position:absolute;left:0;bottom:70px;width:132px;height:156px;z-index:22;pointer-events:none;visibility:hidden;
+  transform:translate3d(-300px,0,0);transition:transform 1s linear,opacity .35s}
+#mascot.on{visibility:visible}
+#mascot.hush{opacity:0}
+#mascot .mb{position:absolute;left:0;bottom:0;width:132px;height:156px;transform-origin:50% 100%}
+#mascot.left .mb svg{transform:scaleX(-1)}
+#mascot svg{display:block;width:132px;height:156px;overflow:visible}
+#mascot .lg,#mascot .ar,#mascot .ey,#mascot .an,#mascot .zz{transform-box:fill-box}
+#mascot .lg{transform-origin:50% 0}
+#mascot.walk .mb{animation:msBob .42s ease-in-out infinite alternate}
+#mascot.walk .lg.a{animation:msLeg .42s ease-in-out infinite alternate}
+#mascot.walk .lg.b{animation:msLeg .42s ease-in-out infinite alternate-reverse}
+@keyframes msBob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes msLeg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+#mascot .ey{transform-origin:50% 50%;animation:msBlink 4.2s infinite}
+@keyframes msBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#mascot .hap,#mascot .slp,#mascot .zz{opacity:0}
+#mascot.happy .ey,#mascot.sleep .ey{opacity:0}
+#mascot.happy .hap{opacity:1}
+#mascot.sleep .slp{opacity:1}
+#mascot.sleep .zz{opacity:1;animation:msZz 2.4s ease-out infinite}
+@keyframes msZz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(26px,-46px) scale(1.2)}}
+#mascot.sleep .mb{animation:msBreath 2.4s ease-in-out infinite}
+@keyframes msBreath{50%{transform:scale(1.03,.97)}}
+#mascot .ar{transform-origin:50% 8%}
+#mascot.wave .ar.r{animation:msWave .5s ease-in-out infinite alternate}
+@keyframes msWave{from{transform:rotate(-150deg)}to{transform:rotate(-105deg)}}
+#mascot.point .ar.r{transform:rotate(-120deg)}
+#mascot.dance .mb{animation:msDance .5s ease-in-out infinite alternate}
+#mascot.dance .ar.r{animation:msWave .25s ease-in-out infinite alternate}
+#mascot.dance .ar.l{animation:msArmL .25s ease-in-out infinite alternate}
+@keyframes msDance{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-14px)}}
+@keyframes msArmL{from{transform:rotate(150deg)}to{transform:rotate(105deg)}}
+#mascot.jump .mb{animation:msJump .62s cubic-bezier(.3,0,.4,1) infinite}
+@keyframes msJump{0%,100%{transform:translateY(0) scale(1.06,.94)}15%{transform:translateY(0) scale(.96,1.05)}50%{transform:translateY(-70px) scale(1)}85%{transform:translateY(0) scale(1.06,.94)}}
+#mascot.jump .ar{animation:msArmL .31s ease-in-out infinite alternate}
+#mascot .an{transform-origin:50% 100%;animation:msAnt 1.6s ease-in-out infinite alternate}
+@keyframes msAnt{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+#mascot.rise .mb{animation:msRise .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes msRise{from{transform:translateY(140px) scale(.6)}to{transform:translateY(0) scale(1)}}
+#mascot.sink .mb{animation:msSink .5s ease-in both}
+@keyframes msSink{to{transform:translateY(150px) scale(.6)}}
+/* speech bubble */
+#mascot .say{position:absolute;bottom:166px;left:-20px;width:max-content;max-width:680px;padding:18px 26px 20px;border-radius:26px;
+  background:#fff;color:#0a0f2e;font-size:30px;font-weight:600;line-height:1.35;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 40px rgba(255,138,61,.35);
+  opacity:0;transform:translateY(12px) scale(.9);transform-origin:20% 100%;transition:opacity .25s,transform .35s var(--ease)}
+#mascot .say::after{content:'';position:absolute;left:70px;bottom:-14px;border:16px solid transparent;border-bottom:0;border-top-color:#fff}
+#mascot.flipsay .say{left:auto;right:-20px;transform-origin:80% 100%}
+#mascot.flipsay .say::after{left:auto;right:70px}
+#mascot .say.on{opacity:1;transform:none}
+#mascot .say b{color:#ff6a00;font-weight:800}
+#mascot .say .tag{display:block;font-size:15px;font-weight:800;letter-spacing:.22em;color:#2f5bff;margin-bottom:4px}
+#mascot .say .meter{display:block;height:12px;margin-top:10px;border-radius:6px;background:#e7ebff;overflow:hidden}
+#mascot .say .meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff9a3d,#ff6a00)}
+/* sprite mode (mascot/mimi.json loaded): the AutoSprite character replaces the svg robot */
+#mascot .spr{position:absolute;left:50%;bottom:0;display:none;background-repeat:no-repeat;transform:translateX(-50%)}
+#mascot.sprite .spr{display:block}
+#mascot.sprite svg{display:none}
+#mascot.sprite.left .spr{transform:translateX(-50%) scaleX(-1)}
+#mascot.sprite.walk .mb,#mascot.sprite.dance .mb,#mascot.sprite.jump .mb,#mascot.sprite.sleep .mb{animation:none}
+#mascot.sprite .say{bottom:var(--msH,290px)}
+#mascot.sprite .cf{top:-120px}
+#mascot .cf{position:absolute;left:66px;top:40px;width:0;height:0}
+/* gimmick: Mimi jumps at the screen and sticks to the glass */
+#msGlass{position:absolute;left:0;top:0;z-index:23;pointer-events:none;visibility:hidden;background-repeat:no-repeat;}
+#msGlass.on{visibility:visible}
+#msFx{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:24;pointer-events:none;overflow:hidden}
+#msFx .pp{position:absolute;width:230px;height:280px;margin:-140px 0 0 -115px;opacity:0;filter:blur(1.5px);animation:msPrint 7s ease-out forwards}
+#msFx .pp svg{width:100%;height:100%}
+@keyframes msPrint{0%{opacity:0}6%{opacity:.85}45%{opacity:.6}100%{opacity:0}}
+#msFx .fog{position:absolute;width:520px;height:340px;margin:-170px 0 0 -260px;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,rgba(230,240,255,.42),rgba(230,240,255,.18) 55%,rgba(230,240,255,0));animation:msFog 6s ease-out forwards}
+@keyframes msFog{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+#msFx .gl{position:absolute;top:-20%;left:-30%;width:22%;height:140%;transform:rotate(18deg);opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));animation:msGl 1.1s ease-out forwards}
+@keyframes msGl{0%{opacity:1;left:-30%}100%{opacity:0;left:120%}}
+#world.thud{animation:msThud .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes msThud{0%{transform:none}20%{transform:translate(0,10px) scale(1.006)}45%{transform:translate(-6px,-4px)}70%{transform:translate(4px,2px)}100%{transform:none}}
+#mascot .cf i{position:absolute;width:12px;height:12px;border-radius:2px;opacity:0;animation:burst 1.4s cubic-bezier(.1,.8,.3,1) forwards}
 </style>
 </head>
 <body>
@@ -714,6 +795,33 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
     <div class="tk-cr" id="tkCr"></div>
   </div>
 
+  <div id="mascot"><div class="say" id="msSay"></div><div class="mb">
+    <svg viewBox="0 0 132 156" aria-hidden="true">
+      <defs><linearGradient id="msG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa04a"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
+      <ellipse cx="66" cy="152" rx="40" ry="5" fill="#000" opacity=".35"/>
+      <rect class="lg a" x="40" y="124" width="16" height="26" rx="8" fill="#e85a00"/>
+      <rect class="lg b" x="76" y="124" width="16" height="26" rx="8" fill="#e85a00"/>
+      <rect class="ar l" x="4" y="74" width="16" height="40" rx="8" fill="#ff7a1a"/>
+      <rect class="ar r" x="112" y="74" width="16" height="40" rx="8" fill="#ff7a1a"/>
+      <g class="an"><rect x="63" y="10" width="6" height="26" rx="3" fill="#ff7a1a"/>
+        <path d="M66 0C66.5 6 68 7.5 74 8C68 8.5 66.5 10 66 16C65.5 10 64 8.5 58 8C64 7.5 65.5 6 66 0Z" fill="#fff"/></g>
+      <rect x="12" y="32" width="108" height="98" rx="32" fill="url(#msG)"/>
+      <rect x="12" y="32" width="108" height="44" rx="32" fill="#fff" opacity=".14"/>
+      <rect x="24" y="46" width="84" height="56" rx="20" fill="#0a0f2e"/>
+      <ellipse class="ey" cx="50" cy="72" rx="8" ry="11" fill="#fff"/>
+      <ellipse class="ey" cx="82" cy="72" rx="8" ry="11" fill="#fff"/>
+      <path class="hap" d="M41 76q9-12 18 0M73 76q9-12 18 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path class="slp" d="M41 73q9 7 18 0M73 73q9 7 18 0" fill="none" stroke="#8fb3ff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M58 89q8 6 16 0" fill="none" stroke="#3ee0b0" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="34" cy="88" r="5" fill="#ff4d6d" opacity=".55"/><circle cx="98" cy="88" r="5" fill="#ff4d6d" opacity=".55"/>
+      <g fill="#0a0f2e" opacity=".75" transform="translate(57 108)"><rect width="5" height="5"/><rect x="13" width="5" height="5"/><rect x="6.5" y="6.5" width="5" height="5"/><rect y="13" width="5" height="5"/><rect x="13" y="13" width="5" height="5"/></g>
+      <text class="zz" x="104" y="34" font-size="24" font-weight="900" fill="#8fb3ff" font-family="Arial">z</text>
+    </svg>
+    <div class="spr" id="msSpr"></div>
+    <div class="cf" id="msCf"></div></div></div>
+
+  <div id="msGlass"></div>
+  <div id="msFx"></div>
   <div class="notes" id="notes"></div>
   <div class="toast" id="toast"></div>
 </div>
@@ -724,7 +832,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261214-173614';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261215-220930';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -1715,6 +1823,7 @@ function detectChanges(prev, now) {
     if (a1 && a0 !== a1) notify('owner', cur, a0 || '—', a1, 'Animator');
   }
   done.slice(0, 5).forEach(x => showToast(x.t, x.p));
+  if (done.length && window.mascotDone) mascotDone(done);
   Object.keys(added).slice(0, 3).forEach(k => {
     const list = added[k];
     showToast(list[0].t, list[0].p, 'new', list.length, list.slice(0, 6).map(x => (x.t.code ? x.t.code + ' ' : '') + x.t.desc));
@@ -2035,6 +2144,7 @@ startPosterWatch();
    { updatedAt, accounts: { BKK: { higgsfield: { credits, plan, at }, magnific: {...} }, ... } }
    ?credits=0 hides it · ?crlow=N = an account under N credits shows red (default 200) */
 const CR_LOW = +(P.get('crlow') || 200);
+let CR_BY = {};
 const CR_NAME = { higgsfield: 'HIGGSFIELD', magnific: 'MAGNIFIC' };
 function renderCredits(d) {
   const el = $('tkCr');
@@ -2050,6 +2160,7 @@ function renderCredits(d) {
       if (v < CR_LOW) by[s].low.push([a, v]);
     });
   });
+  CR_BY = by;
   const keys = Object.keys(by).sort((a, b) => (CR_NAME[a] ? 0 : 1) - (CR_NAME[b] ? 0 : 1) || a.localeCompare(b));
   if (!keys.length) { el.className = 'tk-cr'; el.innerHTML = ''; return; }
   const n = v => Math.round(v).toLocaleString('en-US');
@@ -2077,6 +2188,372 @@ function startCreditsWatch() {
   } catch (e) { console.error(e); }
 }
 startCreditsWatch();
+
+/* ======================= mascot "น้องเอ็ม" =======================
+   Walks onto the ticker every few minutes and talks to the team from the board's own data
+   (next show, who holds the most tasks, URGENT, waiting reviews, low AI credits, the daily goal),
+   and jumps in to celebrate when someone finishes a task.
+   ?mascot=0 off · ?mascotMin=N minutes between visits (default 6) · ?mgoal=N daily goal (default 5)
+   ?demo=mascot every act one after another */
+const MS_ON = P.get('mascot') !== '0';
+const MS_MIN = Math.max(1, +(P.get('mascotMin') || 6));
+const MS_DEMO = P.get('demo') === 'mascot';
+const MS_GOAL = Math.max(1, +(P.get('mgoal') || 5));
+const MS = { x: -300, busy: false, q: [], last: '', demoI: 0 };
+const msWait = ms => new Promise(r => setTimeout(r, ms));
+const msB = s => '<b>' + esc(s) + '</b>';
+const msPickOne = a => a[Math.floor(Math.random() * a.length)];
+const msNames = a => a.length > 1 ? a.slice(0, -1).map(msB).join(', ') + ' กับ ' + msB(a[a.length - 1]) : msB(a[0] || 'ทุกคน');
+const MS_POSES = ['walk', 'wave', 'dance', 'jump', 'sleep', 'happy', 'point', 'rise', 'sink'];
+function msSet(cls) {
+  const el = $('mascot');
+  MS_POSES.forEach(c => el.classList.remove(c));
+  (cls || '').split(' ').forEach(c => { if (c) el.classList.add(c); });
+  msPose();
+}
+/* sprite player — mascot/<name>.json: { h: display px, anims: { idle: { file, n, cols, rows, cell, fps, loop, px, py } } } */
+const MS_SP = { m: null, cur: '', i: 0, t: null, talking: false };
+function msPose() {
+  if (!MS_SP.m) return;
+  const c = $('mascot').classList;
+  if (MS_SP.force && !c.contains('walk')) { msAnim(MS_SP.force); return; }
+  const k = c.contains('sleep') ? 'sleep' : c.contains('dance') ? 'dance' : c.contains('jump') ? 'jump' : c.contains('walk') ? 'walk'
+          : c.contains('wave') ? 'wave' : c.contains('point') ? 'point' : MS_SP.talking ? 'talk' : 'idle';
+  msAnim(k);
+}
+function msAnim(k) {
+  const M = MS_SP.m, a = M && (M.anims[k] || M.anims.idle);
+  if (!a || MS_SP.cur === k) return;
+  MS_SP.cur = k; MS_SP.i = 0;
+  clearInterval(MS_SP.t);
+  const el = $('msSpr'), S = M.h / a.cell;               // scale: one cell → display box
+  el.style.width = el.style.height = Math.round(a.cell * S) + 'px';
+  el.style.marginBottom = -Math.round((1 - a.py) * a.cell * S) + 'px';   // feet (pivot) on the ground line
+  el.style.backgroundImage = 'url(' + M.base + a.file + ')';
+  el.style.backgroundSize = Math.round(a.cols * a.cell * S) + 'px ' + Math.round(a.rows * a.cell * S) + 'px';
+  const draw = () => {
+    const i = MS_SP.i;
+    el.style.backgroundPosition = -Math.round((i % a.cols) * a.cell * S) + 'px ' + -Math.round(Math.floor(i / a.cols) * a.cell * S) + 'px';
+  };
+  draw();
+  MS_SP.t = setInterval(() => {
+    if (!$('mascot').classList.contains('on')) return;
+    if (++MS_SP.i >= a.n) {
+      if (a.loop) MS_SP.i = 0;
+      else if (a.hold) { MS_SP.i = a.n - 1; clearInterval(MS_SP.t); }
+      else { MS_SP.i = a.n - 1; clearInterval(MS_SP.t); const c = $('mascot').classList; c.remove('wave'); c.remove('point'); MS_SP.cur = ''; msPose(); return; }
+    }
+    draw();
+  }, 1000 / (a.fps || 12));
+}
+const MS_PALM = '<svg viewBox="0 0 230 280"><g fill="rgba(235,242,255,.55)" stroke="rgba(255,255,255,.35)" stroke-width="3">' +
+  '<ellipse cx="118" cy="190" rx="66" ry="72"/><rect x="40" y="150" width="34" height="92" rx="17" transform="rotate(-48 57 196)"/>' +
+  '<rect x="62" y="40" width="30" height="110" rx="15" transform="rotate(-14 77 95)"/><rect x="98" y="20" width="31" height="122" rx="15"/>' +
+  '<rect x="134" y="30" width="30" height="115" rx="15" transform="rotate(10 149 88)"/><rect x="165" y="70" width="27" height="92" rx="13" transform="rotate(24 178 116)"/></g></svg>';
+function msSmudge(gel, a) {   // palm prints + breath fog left on the glass where she hit it
+  const fx = $('msFx'), r = gel.getBoundingClientRect(), st = $('stage').getBoundingClientRect(), k = 1920 / st.width;
+  const bx = (r.left - st.left) * k, by = (r.top - st.top) * k, W = r.width * k, H = r.height * k;
+  const pts = a.prints || [[0.2, 0.32], [0.8, 0.32]], fog = a.fog || [0.5, 0.55];
+  let h = '<i class="gl"></i>';
+  pts.forEach((p, j) => { h += '<div class="pp" style="left:' + Math.round(bx + p[0] * W) + 'px;top:' + Math.round(by + p[1] * H) + 'px;transform:scale(' + (j ? 1 : -1) * W / 1000 + ',' + W / 1000 + ')">' + MS_PALM + '</div>'; });
+  h += '<i class="fog" style="left:' + Math.round(bx + fog[0] * W) + 'px;top:' + Math.round(by + fog[1] * H) + 'px"></i>';
+  fx.innerHTML = h;
+  setTimeout(() => { fx.innerHTML = ''; }, 7200);
+}
+function msGlass(k) {
+  const M = MS_SP.m, a = M && M.anims[k];
+  if (!a) return Promise.resolve(false);
+  // the square clip is as wide as the screen, so its edges fall exactly on the TV's edges (she is "on the glass")
+  const el = $('msGlass'), H = 1920, S = H / a.cell;
+  el.style.left = '0px';
+  el.style.top = Math.round(540 - H * (a.cy || 0.48)) + 'px';   // cy = the cell row that lands on the screen's middle
+  el.style.width = el.style.height = H + 'px';
+  el.style.backgroundImage = 'url(' + M.base + a.file + ')';
+  el.style.backgroundSize = Math.round(a.cols * a.cell * S) + 'px ' + Math.round(a.rows * a.cell * S) + 'px';
+  let i = 0;
+  const draw = () => { el.style.backgroundPosition = -Math.round((i % a.cols) * a.cell * S) + 'px ' + -Math.round(Math.floor(i / a.cols) * a.cell * S) + 'px'; };
+  draw(); el.classList.add('on');
+  const hit = Math.round(a.n * (a.hit || 0.35));
+  const hold = Math.round(a.n * (a.holdAt || 0.45));     // stay stuck on the glass a moment
+  return new Promise(res => {
+    const step = () => {
+      if (++i >= a.n) { el.classList.remove('on'); res(true); return; }
+      if (i === hit) { const w = $('world'); w.classList.remove('thud'); void w.offsetWidth; w.classList.add('thud'); msSmudge(el, a); }
+      draw();
+      setTimeout(step, i === hold ? (a.holdMs || 1800) : 1000 / (a.fps || 12));
+    };
+    setTimeout(step, 1000 / (a.fps || 12));
+  });
+}
+// play one of the cute extra moves (heart, kiss, spin, ...) once; false when this skin doesn't have it
+async function msDo(k, keep) {
+  const a = MS_SP.m && MS_SP.m.anims[k];
+  if (!a) return false;
+  MS_SP.force = k; MS_SP.cur = ''; msPose();
+  await msWait(a.n / (a.fps || 12) * 1000 + (keep || 0));
+  if (MS_SP.force === k) { MS_SP.force = ''; MS_SP.cur = ''; msPose(); }
+  return true;
+}
+const MS_CUTE = ['heart', 'spin', 'peace', 'sneeze', 'kiss', 'cheer'];
+function msCute() { return MS_SP.m ? MS_CUTE.filter(k => MS_SP.m.anims[k]) : []; }
+function msLoadSprite() {
+  const name = P.get('mascotSkin') || 'mimi';
+  if (name === 'robot') return;
+  fetch('mascot/' + name + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).then(m => {
+    if (!m || !m.anims) return;
+    m.base = 'mascot/';
+    Object.keys(m.anims).forEach(k => { const im = new Image(); im.src = m.base + m.anims[k].file; });
+    MS_SP.m = m;
+    const el = $('mascot');
+    el.classList.add('sprite');
+    el.style.setProperty('--msH', Math.round(m.h * (m.top || 0.92)) + 'px');
+    msAnim('idle');
+  }).catch(e => console.warn('mascot sprite', e));
+}
+function msPlace(x) {
+  const el = $('mascot');
+  el.style.transition = 'none';
+  el.style.transform = 'translate3d(' + Math.round(x) + 'px,0,0)';
+  MS.x = x; void el.offsetWidth;
+}
+async function msMove(x, pose) {
+  const el = $('mascot'), ms = Math.max(300, Math.abs(x - MS.x) / (MS_SP.m ? 0.17 : 0.3));   // px per ms: sprite walks ~170 px/s, robot ~300
+  el.classList.toggle('left', x < MS.x);
+  msSet('walk ' + (pose || ''));
+  el.style.transition = 'transform ' + Math.round(ms) + 'ms linear,opacity .35s';
+  el.style.transform = 'translate3d(' + Math.round(x) + 'px,0,0)';
+  MS.x = x;
+  await msWait(ms);
+  msSet(pose || '');
+}
+async function msSay(html, hold) {
+  const b = $('msSay'), el = $('mascot');
+  el.classList.toggle('flipsay', MS.x > 1180);
+  b.innerHTML = html;
+  b.classList.add('on');
+  MS_SP.talking = true; msPose();
+  await msWait(hold || Math.min(8500, 2800 + b.textContent.length * 60));
+  b.classList.remove('on');
+  MS_SP.talking = false; msPose();
+  await msWait(320);
+}
+async function msQuiet() {   // the big pop owns the screen — step aside until it is gone
+  const el = $('mascot');
+  while (typeof popBusy !== 'undefined' && popBusy) { el.classList.add('hush'); await msWait(500); }
+  el.classList.remove('hush');
+}
+function msConfetti() {
+  const cols = ['#ffffff', '#8fb3ff', '#ff7a1a', '#ffb347', '#3ee0b0'];
+  let h = '';
+  for (let i = 0; i < 24; i++) {
+    const a = -Math.PI * (0.1 + Math.random() * 0.8), d = 110 + Math.random() * 200;
+    h += '<i style="background:' + cols[i % cols.length] + ';--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;--r:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
+  }
+  $('msCf').innerHTML = h;
+  setTimeout(() => { $('msCf').innerHTML = ''; }, 1600);
+}
+// daily goal — tasks finished today, counted on this TV
+function msGoal(add) {
+  const d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  let g = { d: key, n: 0 };
+  try { const s = JSON.parse(localStorage.getItem('msGoal') || 'null'); if (s && s.d === key) g = s; } catch (e) {}
+  if (add) { g.n += add; try { localStorage.setItem('msGoal', JSON.stringify(g)); } catch (e) {} }
+  return g.n;
+}
+function msMeter(n) {
+  return '<span class="meter"><i style="width:' + Math.min(100, Math.round(n / MS_GOAL * 100)) + '%"></i></span>';
+}
+function msData() {
+  if (!DATA) return null;
+  const projs = visibleProjects();
+  const open = flat(projs, p => p.tasks.filter(t => !t.done).map(t => ({ t, p })));
+  const load = {};
+  open.forEach(x => (x.t.owners || []).forEach(o => { load[o] = (load[o] || 0) + 1; }));
+  const next = projs.filter(p => p.date && p.date.end >= today0())[0] || null;
+  return { projs, open, load, people: Object.keys(load), next };
+}
+
+/* ---- acts: each returns null when it has nothing to say ---- */
+const MS_ACTS = {
+  hello(d) {
+    const h = new Date().getHours(), dow = new Date().getDay(), n = d ? d.open.length : 0;
+    let line;
+    if (h < 11) line = 'อรุณสวัสดิ์ทีม MTRX ☀️ วันนี้มีงานค้าง ' + msB(n) + ' งาน ลุยกัน!';
+    else if (h < 12) line = 'อีกนิดเดียวจะเที่ยงแล้ว เก็บอีกงานก่อนไปกินข้าวไหม 🍜';
+    else if (h < 13) line = 'เที่ยงแล้ว! ไปกินข้าวก่อน งานรอได้ 🍜';
+    else if (h < 15) line = 'บ่ายแล้ว ใครง่วงลุกไปเติมกาแฟหน่อย ☕';
+    else if (h < 17) line = dow === 5 ? 'ศุกร์แล้ว! ปิดงานให้เกลี้ยงแล้วไปพักกัน 🎉' : 'บ่ายสามโมงแล้ว ยืดเส้นยืดสายกันหน่อย 🙆';
+    else if (h < 19) line = 'เย็นแล้ว ใครเสร็จแล้วกลับบ้านได้นะ 👋';
+    else line = 'ดึกแล้ว ใครยังทำงานอยู่ อย่าลืมพักนะ 🌙';
+    return async () => { if (!(h < 11 && await msDo('stretch'))) msSet('wave'); await msSay(line); msSet(''); };
+  },
+  show(d) {
+    if (!d || !d.next) return null;
+    const p = d.next, n = daysLeft(p), left = p.tasks.filter(t => !t.done).length;
+    let line;
+    if (n < 0) line = 'วันนี้โชว์ ' + msB(p.name) + ' อยู่! ขอให้ราบรื่นนะทุกคน 🙏';
+    else if (n === 0) line = 'วันนี้แล้ว! ' + msB(p.name) + ' ✨ ทุกคนเก่งมาก';
+    else line = 'อีก ' + msB(n) + ' วันโชว์ ' + msB(p.name) + (left ? ' เหลืองานอีก ' + msB(left) + ' งาน สู้ๆ! 🔥' : ' งานพร้อมแล้ว เก่งมาก! 💯');
+    return async () => { msSet('point'); await msSay('<span class="tag">NEXT SHOW</span>' + line); msSet(''); };
+  },
+  busy(d) {
+    if (!d || !d.people.length) return null;
+    const top = d.people.sort((a, b) => d.load[b] - d.load[a])[0];
+    if (d.load[top] < 3) return null;
+    return async () => {
+      msSet('wave');
+      await msSay(msB(top) + ' ถืองานอยู่ ' + msB(d.load[top]) + ' งานเลย ใครว่างไปช่วยหน่อยน้า 💪');
+      msSet('');
+    };
+  },
+  cheer(d) {
+    if (!d || !d.open.length) return null;
+    const near = d.open.filter(x => x.t.progress >= 0.5 && (x.t.owners || []).length);
+    if (near.length) {
+      const x = msPickOne(near);
+      return async () => {
+        if (MS_SP.m && MS_SP.m.anims.cheer) msDo('cheer'); else msSet('jump');
+        await msSay('สู้ๆ ' + msNames(x.t.owners) + '! ' + (x.t.code ? msB(x.t.code) + ' ' : '') + esc(x.t.desc) + ' อีกนิดเดียวเสร็จแล้ว ✌️');
+        msSet('');
+      };
+    }
+    if (!d.people.length) return null;
+    const who = msPickOne(d.people);
+    return async () => { msSet('wave'); await msSay(msB(who) + ' วันนี้ไหวไหม~ พักสายตาบ้างนะ 👀'); msSet(''); };
+  },
+  urgent() {
+    if (typeof URG === 'undefined' || !URG.length) return null;
+    const u = msPickOne(URG);
+    const who = (u.owners || []).filter(Boolean);
+    return async () => {
+      if (!(await msDo('salute'))) msSet('jump');
+      await msSay('<span class="tag" style="color:#ff4d6d">URGENT</span>' + (u.code ? msB(u.code) + ' ' : '') + esc(u.desc || u.project || '') +
+        (who.length ? ' ของ ' + msNames(who) : '') + ' ทำก่อนเลย! 🔥');
+      msSet('');
+    };
+  },
+  review() {
+    if (typeof REV === 'undefined') return null;
+    const by = {};
+    Object.keys(REV).forEach(k => { const r = REV[k]; if (r.status === 'waiting' && r.reviewer) by[r.reviewer] = (by[r.reviewer] || 0) + 1; });
+    const ks = Object.keys(by);
+    if (!ks.length) return null;
+    const who = msPickOne(ks);
+    return async () => { msSet('point'); await msSay(msB(who) + ' มีงานรอตรวจ ' + msB(by[who]) + ' งาน ดูให้หน่อยน้า 👀'); msSet(''); };
+  },
+  credits() {
+    let low = null;
+    Object.keys(CR_BY || {}).forEach(s => (CR_BY[s].low || []).forEach(x => { if (!low || x[1] < low[2]) low = [s, x[0], x[1]]; }));
+    if (!low) return null;
+    return async () => {
+      msSet('');
+      await msSay('เครดิต ' + msB(CR_NAME[low[0]] || low[0].toUpperCase()) + ' บัญชี ' + msB(low[1]) + ' เหลือ ' + msB(Math.round(low[2])) + ' แล้ว หิวจัง… เติมให้หน่อย 🥺');
+      msSet('');
+    };
+  },
+  goal() {
+    const n = msGoal(0);
+    return async () => {
+      if (n >= MS_GOAL) {
+        msSet('dance happy'); msConfetti();
+        msDo('heart', 1500);
+        await msSay('<span class="tag">ภารกิจวันนี้</span>ปิดไปแล้ว ' + msB(n) + ' งาน ครบเป้าแล้ว! เต้นให้เลย 🕺' + msMeter(n));
+      } else {
+        msSet('point');
+        await msSay('<span class="tag">ภารกิจวันนี้</span>ปิดงานให้ได้ ' + msB(MS_GOAL) + ' งาน ตอนนี้ได้ ' + msB(n) + ' แล้ว ครบเมื่อไหร่ผมเต้นให้ดู!' + msMeter(n));
+      }
+      msSet('');
+    };
+  },
+  nap() {
+    return async () => {
+      msSet('sleep');
+      await msWait(3200);
+      msSet('jump');
+      await msSay('อุ๊ย! ไม่ได้หลับนะ แค่พักสายตา 😳', 3200);
+      msSet('');
+    };
+  },
+  dance() {
+    return async () => {
+      msSet('dance happy');
+      await msSay(msPickOne(['ใครปิดงานถัดไป ได้ดูผมเต้นอีกรอบ 🕺', 'เปิดเพลงหน่อย! งานเยอะก็ต้องมีจังหวะ 🎶', 'ทีม MTRX เก่งที่สุด! ✨']));
+      msSet('');
+    };
+  },
+};
+async function msCelebrate(list) {
+  const who = [], codes = [];
+  list.forEach(x => { (x.t.owners || []).forEach(o => { if (who.indexOf(o) < 0) who.push(o); }); codes.push(x.t.code || x.t.desc); });
+  const n = msGoal(0);
+  msSet('jump happy'); msConfetti();
+  await msSay('<span class="tag">เย้!</span>' + msNames(who.slice(0, 3)) + ' ปิด ' + codes.slice(0, 3).map(msB).join(', ') + ' แล้ว 🎉');
+  msSet(n >= MS_GOAL ? 'dance happy' : 'point');
+  msDo('heart', 1500);
+  await msSay(n >= MS_GOAL ? 'วันนี้ปิดไป ' + msB(n) + ' งาน ครบเป้าแล้ว! 🕺' + msMeter(n)
+                          : 'ภารกิจวันนี้ ' + msB(n) + '/' + msB(MS_GOAL) + ' งาน อีก ' + msB(MS_GOAL - n) + ' งานผมเต้นให้!' + msMeter(n));
+  msSet('');
+}
+function msPick(d) {
+  const names = MS_DEMO ? Object.keys(MS_ACTS) : null;
+  if (names) {   // demo: every act in turn (skip ones with nothing to say)
+    for (let i = 0; i < names.length; i++) {
+      const k = names[(MS.demoI++) % names.length], f = MS_ACTS[k](d);
+      if (f) return [f];
+    }
+  }
+  const W = { hello: 2, show: 3, busy: 2, cheer: 3, urgent: 4, review: 3, credits: 2, goal: 2, nap: 1, dance: 1 };
+  const c = [];
+  Object.keys(W).forEach(k => { if (k === MS.last) return; const f = MS_ACTS[k](d); if (f) c.push([k, f, W[k]]); });
+  if (!c.length) return [MS_ACTS.dance()];
+  let r = Math.random() * c.reduce((s, x) => s + x[2], 0), pick = c[0];
+  for (const x of c) { if ((r -= x[2]) <= 0) { pick = x; break; } }
+  MS.last = pick[0];
+  return [pick[1]];
+}
+async function msVisit() {
+  if (MS.busy) return;
+  MS.busy = true;
+  const el = $('mascot');
+  try {
+    await msQuiet();
+    const job = MS.q.shift();
+    const acts = job ? [() => msCelebrate(job)] : msPick(msData());
+    const x = 240 + Math.random() * 1240;
+    const glass = MS_SP.m && (MS_DEMO ? MS.demoI % 3 === 1 : Math.random() < (MS_SP.m.glassP || 0.2)) &&
+                  ['glass_press', 'glass_press2', 'glass_peek', 'glass_splat'].filter(k => MS_SP.m.anims[k]);
+    if (glass && glass.length) await msGlass(msPickOne(glass));
+    if (glass && glass.length || Math.random() < 0.3) {   // pop up out of the ticker
+      msPlace(x); el.classList.add('on'); msSet('rise'); await msWait(720); msSet('wave'); await msWait(900); msSet('');
+    } else {
+      msPlace(Math.random() < 0.5 ? -340 : 2200); el.classList.add('on'); await msMove(x);
+    }
+    for (const a of acts) { await msQuiet(); await a(); }
+    const cute = msCute();
+    if (cute.length && (MS_DEMO || Math.random() < 0.45)) { msSet(''); await msDo(msPickOne(cute), 300); }
+    if (Math.random() < 0.3) { msSet('sink'); await msWait(520); }
+    else await msMove(MS.x < 960 ? -360 : 2220);
+  } catch (e) { console.error('MASCOT', e); }
+  el.classList.remove('on'); msSet('');
+  MS.busy = false;
+  if (MS.q.length) setTimeout(msVisit, 3000);
+}
+window.mascotDone = function (list) {
+  msGoal(list.length);
+  if (!MS_ON) return;
+  if (MS.q.length < 3) MS.q.push(list);
+  setTimeout(msVisit, 7000);   // after the big pop
+};
+function msLoop(first) {
+  const h = new Date().getHours();
+  const ms = MS_DEMO ? (first ? 2500 : 1500) : first ? 45000 : MS_MIN * 60000 * (0.75 + Math.random() * 0.5);
+  setTimeout(async () => {
+    const hh = new Date().getHours();
+    if (MS_DEMO || (hh >= 8 && hh < 23)) await msVisit();
+    msLoop(false);
+  }, ms);
+}
+if (MS_ON) { msLoadSprite(); msLoop(true); }
 
 refresh();
 // ทดสอบโปสเตอร์: ?demo=posters — โปสเตอร์ปลอม (SVG ในเครื่อง ไม่โหลดจากเน็ต) ให้ 3 โชว์ถัดไป

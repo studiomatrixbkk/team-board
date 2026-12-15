@@ -1,0 +1,282 @@
+{
+ "name": "มีมี่",
+ "h": 280,
+ "top": 0.97,
+ "glassH": 1000,
+ "glassP": 0.2,
+ "anims": {
+  "idle": {
+   "file": "mimi_front_idle.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": true,
+   "hold": false,
+   "py": 0.9648
+  },
+  "talk": {
+   "file": "mimi_front_talk.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": true,
+   "hold": false,
+   "py": 0.9648
+  },
+  "wave": {
+   "file": "mimi_front_wave.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": false,
+   "py": 0.9727
+  },
+  "point": {
+   "file": "mimi_front_point.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": false,
+   "py": 0.9727
+  },
+  "dance": {
+   "file": "mimi_front_dance.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": true,
+   "hold": false,
+   "py": 0.9023
+  },
+  "jump": {
+   "file": "mimi_front_jump.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": true,
+   "hold": false,
+   "py": 0.9453
+  },
+  "walk": {
+   "file": "mimi_walk.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": true,
+   "hold": false,
+   "py": 0.9727
+  },
+  "sleep": {
+   "file": "mimi_sleep.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9609
+  },
+  "glass_splat": {
+   "file": "mimi_glass_splat.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 512,
+   "fps": 10.29,
+   "loop": false,
+   "hold": false,
+   "py": 0.9277,
+   "hit": 0.35,
+   "holdAt": 0.45
+  },
+  "glass_peek": {
+   "file": "mimi_glass_peek.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 512,
+   "fps": 10.29,
+   "loop": false,
+   "hold": false,
+   "py": 1,
+   "prints": [
+    [
+     0.1,
+     0.5
+    ],
+    [
+     0.9,
+     0.5
+    ]
+   ],
+   "fog": [
+    0.5,
+    0.62
+   ],
+   "hit": 0.25,
+   "holdAt": 0.45,
+   "holdMs": 1600
+  },
+  "glass_press": {
+   "file": "mimi_glass_press.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 512,
+   "fps": 10.29,
+   "loop": false,
+   "hold": false,
+   "py": 0.9492,
+   "prints": [
+    [
+     0.14,
+     0.5
+    ],
+    [
+     0.86,
+     0.5
+    ]
+   ],
+   "fog": [
+    0.5,
+    0.56
+   ],
+   "hit": 0.3,
+   "holdAt": 0.5,
+   "holdMs": 2200
+  },
+  "glass_press2": {
+   "file": "mimi_glass_press2.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 512,
+   "fps": 10.29,
+   "loop": false,
+   "hold": false,
+   "py": 0.9062,
+   "prints": [
+    [
+     0.16,
+     0.5
+    ],
+    [
+     0.84,
+     0.5
+    ]
+   ],
+   "fog": [
+    0.5,
+    0.58
+   ],
+   "hit": 0.3,
+   "holdAt": 0.4,
+   "holdMs": 1500
+  },
+  "heart": {
+   "file": "mimi_heart.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9727
+  },
+  "kiss": {
+   "file": "mimi_kiss.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9531
+  },
+  "spin": {
+   "file": "mimi_spin.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9766
+  },
+  "stretch": {
+   "file": "mimi_stretch.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9766
+  },
+  "cheer": {
+   "file": "mimi_cheer.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9727
+  },
+  "peace": {
+   "file": "mimi_peace.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9648
+  },
+  "sneeze": {
+   "file": "mimi_sneeze.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9766
+  },
+  "salute": {
+   "file": "mimi_salute.webp",
+   "n": 24,
+   "cols": 5,
+   "rows": 5,
+   "cell": 256,
+   "fps": 10.29,
+   "loop": false,
+   "hold": true,
+   "py": 0.9648
+  }
+ }
+}
