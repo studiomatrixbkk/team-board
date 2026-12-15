@@ -718,6 +718,11 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 #msFx .gl{position:absolute;top:-20%;left:-30%;width:22%;height:140%;transform:rotate(18deg);opacity:0;
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));animation:msGl 1.1s ease-out forwards}
 @keyframes msGl{0%{opacity:1;left:-30%}100%{opacity:0;left:120%}}
+#msFx .ck{position:absolute;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:0;animation:msCrack 7s ease-out forwards}
+#msFx .ck svg{width:100%;height:100%;overflow:visible}
+@keyframes msCrack{0%{opacity:0;transform:scale(.4)}3%{opacity:1;transform:scale(1)}70%{opacity:.85}100%{opacity:0}}
+#msFx .fl{position:absolute;inset:0;background:#fff;opacity:0;animation:msFlash .35s ease-out forwards}
+@keyframes msFlash{0%{opacity:.55}100%{opacity:0}}
 #msVo{position:absolute;right:40px;bottom:84px;z-index:25;display:none;padding:8px 16px;border-radius:14px;background:rgba(10,15,46,.88);
   border:1px solid rgba(255,138,61,.6);color:#ffd2b0;font-size:18px;font-weight:600}
 #msVo.on{display:block}
@@ -838,7 +843,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261215-224107';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261215-225247';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2272,6 +2277,25 @@ function msSmudge(gel, a) {   // palm prints + breath fog left on the glass wher
   fx.innerHTML = h;
   setTimeout(() => { fx.innerHTML = ''; }, 7200);
 }
+function msCrack(gel, a) {   // the fist cracks the TV glass
+  const fx = $('msFx'), c = a.crack || [0.5, 0.5], x = Math.round(c[0] * 1920), y = Math.round((gel._top || 0) + c[1] * 1920);
+  let d = '';
+  const R = () => Math.random();
+  for (let i = 0; i < 13; i++) {   // long cracks out from the hit
+    let ang = i / 13 * Math.PI * 2 + R() * 0.4, px = 450, py = 450, len = 160 + R() * 300;
+    d += 'M' + px + ' ' + py;
+    for (let s2 = 0; s2 < 5; s2++) { ang += (R() - 0.5) * 0.5; px += Math.cos(ang) * len / 5; py += Math.sin(ang) * len / 5; d += ' L' + px.toFixed(0) + ' ' + py.toFixed(0); }
+  }
+  for (let ring = 0; ring < 2; ring++) {   // rings around the hit
+    const rr = 40 + ring * 70 + R() * 20; d += ' M' + (450 + rr) + ' 450';
+    for (let t = 1; t <= 14; t++) { const an = t / 14 * Math.PI * 2, r2 = rr * (0.85 + R() * 0.3); d += ' L' + (450 + Math.cos(an) * r2).toFixed(0) + ' ' + (450 + Math.sin(an) * r2).toFixed(0); }
+  }
+  fx.innerHTML = '<i class="fl"></i><div class="ck" style="left:' + x + 'px;top:' + y + 'px"><svg viewBox="0 0 900 900">' +
+    '<path d="' + d + '" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="7" stroke-linejoin="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="rgba(235,245,255,.95)" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="450" cy="450" r="34" fill="rgba(235,245,255,.25)"/></svg></div>';
+  setTimeout(() => { fx.innerHTML = ''; }, 7200);
+}
 function msGlass(k) {
   const M = MS_SP.m, a = M && M.anims[k];
   if (!a) return Promise.resolve(false);
@@ -2287,7 +2311,7 @@ function msGlass(k) {
   return new Promise(res => {
     const step = () => {
       if (++i >= a.n) { el.classList.remove('on'); res(true); return; }
-      if (i === hit) { msSmudge(el, a); msVoice([msPickOne(['gl1', 'gl2', 'gl3'])]); }
+      if (i === hit) { if (a.fx === 'crack') msCrack(el, a); else msSmudge(el, a); msVoice([msPickOne(a.say || ['gl1', 'gl2', 'gl3'])]); }
       draw();
       setTimeout(step, i === hold ? (a.holdMs || 1800) : 1000 / (a.fps || 12));
     };
@@ -2304,20 +2328,35 @@ async function msDo(k, keep) {
   return true;
 }
 const MS_CUTE = ['heart', 'spin', 'peace', 'sneeze', 'kiss', 'cheer'];
-function msCute() { return MS_SP.m ? MS_CUTE.filter(k => MS_SP.m.anims[k]) : []; }
+function msCute() { return MS_SP.m ? (MS_SP.m.cute || MS_CUTE).filter(k => MS_SP.m.anims[k]) : []; }
+const MS_SKINS = {};
+function msUseSkin(m) {
+  if (!m || MS_SP.m === m) return;
+  MS_SP.m = m; MS_SP.cur = ''; MS_SP.force = '';
+  const el = $('mascot');
+  el.classList.add('sprite');
+  el.style.setProperty('--msH', Math.round(m.h * (m.top || 0.92)) + 'px');
+  msAnim('idle');
+}
+function msPickSkin() {   // ?mascotSkin=sing|mimi pins one; otherwise Sing comes ~half the visits
+  const pin = P.get('mascotSkin'), all = Object.keys(MS_SKINS);
+  if (pin && MS_SKINS[pin]) return MS_SKINS[pin];
+  if (!all.length) return null;
+  if (MS_DEMO) return MS_SKINS[all[(MS.skinI = (MS.skinI || 0) + 1) % all.length]];
+  return MS_SKINS.sing && Math.random() < +(P.get('singP') || 0.5) ? MS_SKINS.sing : MS_SKINS.mimi || MS_SKINS[all[0]];
+}
 function msLoadSprite() {
-  const name = P.get('mascotSkin') || 'mimi';
-  if (name === 'robot') return;
-  fetch('mascot/' + name + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).then(m => {
-    if (!m || !m.anims) return;
-    m.base = 'mascot/';
-    Object.keys(m.anims).forEach(k => { const im = new Image(); im.src = m.base + m.anims[k].file; });
-    MS_SP.m = m;
-    const el = $('mascot');
-    el.classList.add('sprite');
-    el.style.setProperty('--msH', Math.round(m.h * (m.top || 0.92)) + 'px');
-    msAnim('idle');
-  }).catch(e => console.warn('mascot sprite', e));
+  const pin = P.get('mascotSkin');
+  if (pin === 'robot') return;
+  (pin ? [pin] : ['mimi', 'sing']).forEach(name => {
+    fetch('mascot/' + name + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).then(m => {
+      if (!m || !m.anims) return;
+      m.base = 'mascot/';
+      Object.keys(m.anims).forEach(k => { const im = new Image(); im.src = m.base + m.anims[k].file; });
+      MS_SKINS[name] = m;
+      if (!MS_SP.m || name === (pin || 'mimi')) msUseSkin(m);
+    }).catch(e => console.warn('mascot sprite', e));
+  });
 }
 function msPlace(x) {
   const el = $('mascot');
@@ -2337,8 +2376,10 @@ async function msMove(x, pose) {
 }
 /* voice — Mimi's recorded clips (ElevenLabs v4, mascot/voice/<id>.mp3), stitched: ['b1', N(5), P('PIDE')].
    ?voice=0 mutes, ?vol=0.6 sets the volume. Browsers may block sound until someone touches the page once. */
-const MS_VOICE_ON = P.get('voice') === '1' && P.get('mascotSkin') !== 'robot';   // off for now (owner 2026-12-15); ?voice=1 turns it on
-const MS_VNAMES = ['EARTH', 'JOE', 'KWANG', 'PIDE', 'LITTLE', 'LIN', 'KIK', 'PYM', 'BEE', 'PALM'];
+// voice per character: Mimi muted for now (owner 2026-12-15), Sing talks. ?voice=1 all on, ?voice=0 all off.
+const MS_VOICE_ON = P.get('voice') !== '0' && P.get('mascotSkin') !== 'robot';
+function msVoiceOn() { const m = MS_SP.m; return MS_VOICE_ON && !!m && (P.get('voice') === '1' || !!m.voice); }
+const MS_VNAMES = ['EARTH', 'JOE', 'KWANG', 'PIDE', 'LITTLE', 'SNOOK', 'LIN', 'KIK', 'PYM', 'BEE', 'PALM'];
 let MS_VOK = false, MS_VBLOCK = false;
 function N(n) { n = Math.round(+n || 0); return n >= 0 && n <= 40 ? 'n' + n : 'many'; }
 function PN(who) {   // names → clips, "A กับ B"; names without a clip are skipped
@@ -2349,9 +2390,9 @@ function msVoNote(t) {
   const el = $('msVo'); if (!el) return;
   el.textContent = t || ''; el.classList.toggle('on', !!t);
 }
-function msClip(id) { const a = new Audio('mascot/voice/' + id + '.mp3?v=' + BUILD); a.preload = 'auto'; a.volume = Math.min(1, +(P.get('vol') || 1)); return a; }
+function msClip(id) { const a = new Audio('mascot/' + ((MS_SP.m && MS_SP.m.vdir) || 'voice') + '/' + id + '.mp3?v=' + BUILD); a.preload = 'auto'; a.volume = Math.min(1, +(P.get('vol') || 1)); return a; }
 async function msVoice(ids) {
-  if (!MS_VOICE_ON || !ids || !ids.length) return;
+  if (!msVoiceOn() || !ids || !ids.length) return;
   const clips = [].concat.apply([], ids).filter(Boolean).map(msClip);
   for (const a of clips) {
     try {
@@ -2374,8 +2415,17 @@ if (MS_VOICE_ON) {
   document.addEventListener('click', unlock, { once: true });
   document.addEventListener('keydown', unlock, { once: true });
 }
+function msLineText(ids) {   // Sing: bubble = his own words (names / numbers in bold)
+  const L = MS_SP.m.lines;
+  return [].concat.apply([], ids).map(id => /^n\d+$/.test(id) ? '<b>' + id.slice(1) + '</b>' : /^p_/.test(id) ? '<b>' + esc(L[id] || id.slice(2)) + '</b>'
+    : id === 'many' ? '<b>' + esc(L.many || '') + '</b>' : esc(L[id] || '')).join(' ').replace(/ (กับ) /g, ' $1 ');
+}
 async function msSay(html, hold, voice) {
   const b = $('msSay'), el = $('mascot');
+  if (MS_SP.m && MS_SP.m.lines && voice && voice.length) {
+    const tag = (html.match(/^<span class="tag"[^>]*>.*?<\/span>/) || [''])[0], meter = (html.match(/<span class="meter">.*<\/span>$/) || [''])[0];
+    html = tag + msLineText(voice) + meter;
+  }
   el.classList.toggle('flipsay', MS.x > 1180);
   b.innerHTML = html;
   b.classList.add('on');
@@ -2516,6 +2566,11 @@ const MS_ACTS = {
       msSet('');
     };
   },
+  gang() {   // Sing only: a random nakleng remark
+    if (!MS_SP.m || !MS_SP.m.lines) return null;
+    const id = msPickOne(['x1', 'x2', 'x3', 'x4', 'x5', 'x6']);
+    return async () => { msSet(id === 'x6' ? '' : 'point'); await msSay('', 0, [id]); msSet(''); };
+  },
   nap() {
     return async () => {
       msSet('sleep');
@@ -2555,7 +2610,8 @@ function msPick(d) {
       if (f) return [f];
     }
   }
-  const W = { hello: 2, show: 3, busy: 2, cheer: 3, urgent: 4, review: 3, credits: 2, goal: 2, nap: 1, dance: 1 };
+  const W = { hello: 2, show: 3, busy: 2, cheer: 3, urgent: 4, review: 3, credits: 2, goal: 2, nap: 1, dance: 1, gang: 0 };
+  if (MS_SP.m && MS_SP.m.lines) { W.gang = 5; W.nap = 0; }
   const c = [];
   Object.keys(W).forEach(k => { if (k === MS.last) return; const f = MS_ACTS[k](d); if (f) c.push([k, f, W[k]]); });
   if (!c.length) return [MS_ACTS.dance()];
@@ -2570,11 +2626,12 @@ async function msVisit() {
   const el = $('mascot');
   try {
     await msQuiet();
+    msUseSkin(msPickSkin());
     const job = MS.q.shift();
     const acts = job ? [() => msCelebrate(job)] : msPick(msData());
     const x = 240 + Math.random() * 1240;
     const glass = MS_SP.m && (MS_DEMO ? MS.demoI % 3 === 1 : Math.random() < (MS_SP.m.glassP || 0.2)) &&
-                  ['glass_press', 'glass_press2', 'glass_peek', 'glass_splat'].filter(k => MS_SP.m.anims[k]);
+                  Object.keys(MS_SP.m.anims).filter(k => /^glass_/.test(k));
     if (glass && glass.length) await msGlass(msPickOne(glass));
     if (glass && glass.length || Math.random() < 0.3) {   // pop up out of the ticker
       msPlace(x); el.classList.add('on'); msSet('rise'); await msWait(720); msSet('wave'); await msWait(900); msSet('');
