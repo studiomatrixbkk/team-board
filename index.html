@@ -838,7 +838,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261215-222633';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261215-223448';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2287,7 +2287,7 @@ function msGlass(k) {
   return new Promise(res => {
     const step = () => {
       if (++i >= a.n) { el.classList.remove('on'); res(true); return; }
-      if (i === hit) msSmudge(el, a);
+      if (i === hit) { msSmudge(el, a); msVoice([msPickOne(['gl1', 'gl2', 'gl3'])]); }
       draw();
       setTimeout(step, i === hold ? (a.holdMs || 1800) : 1000 / (a.fps || 12));
     };
@@ -2335,67 +2335,52 @@ async function msMove(x, pose) {
   await msWait(ms);
   msSet(pose || '');
 }
-/* voice — the browser's Thai voice, pitched up; ?voice=0 mutes, ?vol=0.6 sets the volume.
-   Browsers only allow speech after someone has touched the page once (TV: one click / remote OK). */
-const MS_VOICE_ON = P.get('voice') !== '0' && 'speechSynthesis' in window;
-let MS_VOICE = null, MS_VOK = false;
-function msVoNote(t) {   // small chip that says why Mimi is silent (gone once she has spoken)
+/* voice — Mimi's recorded clips (ElevenLabs v4, mascot/voice/<id>.mp3), stitched: ['b1', N(5), P('PIDE')].
+   ?voice=0 mutes, ?vol=0.6 sets the volume. Browsers may block sound until someone touches the page once. */
+const MS_VOICE_ON = P.get('voice') !== '0' && P.get('mascotSkin') !== 'robot';
+const MS_VNAMES = ['EARTH', 'JOE', 'KWANG', 'PIDE', 'LITTLE', 'LIN', 'KIK', 'PYM', 'BEE', 'PALM'];
+let MS_VOK = false, MS_VBLOCK = false;
+function N(n) { n = Math.round(+n || 0); return n >= 0 && n <= 40 ? 'n' + n : 'many'; }
+function PN(who) {   // names → clips, "A กับ B"; names without a clip are skipped
+  const ok = (who || []).map(w => String(w).toUpperCase()).filter(w => MS_VNAMES.indexOf(w) >= 0).slice(0, 3);
+  const r = []; ok.forEach((w, i) => { if (i) r.push('and'); r.push('p_' + w); }); return r;
+}
+function msVoNote(t) {
   const el = $('msVo'); if (!el) return;
   el.textContent = t || ''; el.classList.toggle('on', !!t);
 }
-if (P.get('voice') !== '0' && !('speechSynthesis' in window)) setTimeout(() => msVoNote('🔇 เบราว์เซอร์ของทีวีนี้พูดไม่ได้ (ไม่มี speechSynthesis)'), 3000);
-function msPickVoice() {
-  const vs = speechSynthesis.getVoices() || [];
-  MS_VOICE = vs.filter(v => /^th/i.test(v.lang)).sort((a, b) => (/google/i.test(b.name) ? 1 : 0) - (/google/i.test(a.name) ? 1 : 0))[0] || null;
+function msClip(id) { const a = new Audio('mascot/voice/' + id + '.mp3?v=' + BUILD); a.preload = 'auto'; a.volume = Math.min(1, +(P.get('vol') || 1)); return a; }
+async function msVoice(ids) {
+  if (!MS_VOICE_ON || !ids || !ids.length) return;
+  const clips = [].concat.apply([], ids).filter(Boolean).map(msClip);
+  for (const a of clips) {
+    try {
+      await new Promise((res, rej) => {
+        a.onended = res; a.onerror = res;
+        const t = setTimeout(res, 9000);
+        a.addEventListener('ended', () => clearTimeout(t));
+        const pr = a.play(); if (pr && pr.catch) pr.catch(e => { clearTimeout(t); rej(e); });
+      });
+      if (!MS_VOK) { MS_VOK = true; MS_VBLOCK = false; msVoNote(''); }
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError') { MS_VBLOCK = true; msVoNote('🔇 แตะจอ / กด OK ที่รีโมต 1 ครั้ง เพื่อเปิดเสียงมีมี่'); }
+      else msVoNote('🔇 เสียงมีมี่เล่นไม่ได้ (' + ((e && e.name) || 'error') + ')');
+      return;
+    }
+  }
 }
 if (MS_VOICE_ON) {
-  msPickVoice();
-  speechSynthesis.onvoiceschanged = msPickVoice;
-  const unlock = () => { try { msVoNote(''); const u = new SpeechSynthesisUtterance('สวัสดีค่ะ'); u.lang = 'th-TH'; if (MS_VOICE) u.voice = MS_VOICE; u.pitch = 1.6; speechSynthesis.speak(u); } catch (e) {} };
+  const unlock = () => { if (MS_VBLOCK || !MS_VOK) { msVoNote(''); msVoice(['hi']); } };
   document.addEventListener('click', unlock, { once: true });
   document.addEventListener('keydown', unlock, { once: true });
 }
-const MS_SAYNAME = { EARTH: 'เอิร์ธ', JOE: 'โจ', LITTLE: 'ลิตเติ้ล', KWANG: 'กวาง', SNOOK: 'สนุ๊ก', LIN: 'หลิน', PIDE: 'ไพด์' };
-const MS_SAYTAG = { 'NEXT SHOW': 'โชว์ต่อไป', 'URGENT': 'งานด่วน' };
-function msSpeakText(html) {
-  let t = html.replace(/<span class="meter">.*?<\/span>/g, '')
-              .replace(/<span class="tag"[^>]*>(.*?)<\/span>/g, (m, x) => (MS_SAYTAG[x] || x) + ' ')
-              .replace(/<[^>]+>/g, '');
-  const ta = document.createElement('textarea'); ta.innerHTML = t; t = ta.value;
-  t = t.replace(/[☀-➿️‍]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g, '').replace(/[~…]/g, ' ');
-  return t.replace(/\b[A-Z][A-Z]+\b/g, w => MS_SAYNAME[w] || w.charAt(0) + w.slice(1).toLowerCase()).replace(/\s+/g, ' ').trim();
-}
-function msSpeak(html) {
-  return new Promise(res => {
-    if (!MS_VOICE_ON) { res(false); return; }
-    let done = false;
-    const fin = ok => { if (!done) { done = true; res(ok); } };
-    try {
-      const u = new SpeechSynthesisUtterance(msSpeakText(html));
-      u.lang = 'th-TH'; if (MS_VOICE) u.voice = MS_VOICE;
-      u.pitch = +(P.get('pitch') || 1.6); u.rate = +(P.get('rate') || 1.05); u.volume = Math.min(1, +(P.get('vol') || 1));
-      const t0 = Date.now();
-      u.onstart = () => { MS_VOK = true; msVoNote(''); };
-      u.onend = () => { if (!MS_VOK && Date.now() - t0 < 300) msVoNote('🔇 ทีวีพูดไม่ออก · เสียงไทยในเครื่อง: ' + (MS_VOICE ? MS_VOICE.name : 'ไม่มี')); fin(true); };
-      u.onerror = e => {
-        const er = e && e.error;
-        msVoNote(er === 'not-allowed' ? '🔇 แตะจอ / กด OK ที่รีโมต 1 ครั้ง เพื่อเปิดเสียงมีมี่'
-               : er === 'language-unavailable' || er === 'voice-unavailable' || er === 'synthesis-unavailable' ? '🔇 ทีวีนี้ไม่มีเสียงภาษาไทย (' + er + ')'
-               : '🔇 เสียงมีมี่ใช้ไม่ได้ (' + (er || 'error') + ')');
-        fin(false);
-      };
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-      setTimeout(() => fin(true), 16000);
-    } catch (e) { fin(false); }
-  });
-}
-async function msSay(html, hold) {
+async function msSay(html, hold, voice) {
   const b = $('msSay'), el = $('mascot');
   el.classList.toggle('flipsay', MS.x > 1180);
   b.innerHTML = html;
   b.classList.add('on');
   MS_SP.talking = true; msPose();
-  await Promise.all([msWait(hold || Math.min(8500, 2800 + b.textContent.length * 60)), msSpeak(html)]);   // the bubble stays until she has finished talking
+  await Promise.all([msWait(hold || Math.min(8500, 2800 + b.textContent.length * 60)), msVoice(voice)]);   // the bubble stays until she has finished talking
   b.classList.remove('on');
   MS_SP.talking = false; msPose();
   await msWait(320);
@@ -2440,24 +2425,27 @@ function msData() {
 const MS_ACTS = {
   hello(d) {
     const h = new Date().getHours(), dow = new Date().getDay(), n = d ? d.open.length : 0;
-    let line;
-    if (h < 11) line = 'อรุณสวัสดิ์ทีม MTRX ☀️ วันนี้มีงานค้าง ' + msB(n) + ' งาน ลุยกัน!';
-    else if (h < 12) line = 'อีกนิดเดียวจะเที่ยงแล้ว เก็บอีกงานก่อนไปกินข้าวไหม 🍜';
-    else if (h < 13) line = 'เที่ยงแล้ว! ไปกินข้าวก่อน งานรอได้ 🍜';
-    else if (h < 15) line = 'บ่ายแล้ว ใครง่วงลุกไปเติมกาแฟหน่อย ☕';
-    else if (h < 17) line = dow === 5 ? 'ศุกร์แล้ว! ปิดงานให้เกลี้ยงแล้วไปพักกัน 🎉' : 'บ่ายสามโมงแล้ว ยืดเส้นยืดสายกันหน่อย 🙆';
-    else if (h < 19) line = 'เย็นแล้ว ใครเสร็จแล้วกลับบ้านได้นะ 👋';
-    else line = 'ดึกแล้ว ใครยังทำงานอยู่ อย่าลืมพักนะ 🌙';
-    return async () => { if (!(h < 11 && await msDo('stretch'))) msSet('wave'); await msSay(line); msSet(''); };
+    let line, v;
+    if (h < 11) { line = 'อรุณสวัสดิ์ทีม MTRX ☀️ วันนี้มีงานค้าง ' + msB(n) + ' งาน ลุยกัน!'; v = ['hm1', N(n), 'hm2']; }
+    else if (h < 12) { line = 'อีกนิดเดียวจะเที่ยงแล้ว เก็บอีกงานก่อนไปกินข้าวไหม 🍜'; v = ['h11']; }
+    else if (h < 13) { line = 'เที่ยงแล้ว! ไปกินข้าวก่อน งานรอได้ 🍜'; v = ['h12']; }
+    else if (h < 15) { line = 'บ่ายแล้ว ใครง่วงลุกไปเติมกาแฟหน่อย ☕'; v = ['h13']; }
+    else if (h < 17) { if (dow === 5) { line = 'ศุกร์แล้ว! ปิดงานให้เกลี้ยงแล้วไปพักกัน 🎉'; v = ['hfri']; } else { line = 'บ่ายสามโมงแล้ว ยืดเส้นยืดสายกันหน่อย 🙆'; v = ['h15']; } }
+    else if (h < 19) { line = 'เย็นแล้ว ใครเสร็จแล้วกลับบ้านได้นะ 👋'; v = ['h17']; }
+    else { line = 'ดึกแล้ว ใครยังทำงานอยู่ อย่าลืมพักนะ 🌙'; v = ['h19']; }
+    return async () => { if (!(h < 11 && await msDo('stretch'))) msSet('wave'); await msSay(line, 0, v); msSet(''); };
   },
   show(d) {
     if (!d || !d.next) return null;
     const p = d.next, n = daysLeft(p), left = p.tasks.filter(t => !t.done).length;
-    let line;
-    if (n < 0) line = 'วันนี้โชว์ ' + msB(p.name) + ' อยู่! ขอให้ราบรื่นนะทุกคน 🙏';
-    else if (n === 0) line = 'วันนี้แล้ว! ' + msB(p.name) + ' ✨ ทุกคนเก่งมาก';
-    else line = 'อีก ' + msB(n) + ' วันโชว์ ' + msB(p.name) + (left ? ' เหลืองานอีก ' + msB(left) + ' งาน สู้ๆ! 🔥' : ' งานพร้อมแล้ว เก่งมาก! 💯');
-    return async () => { msSet('point'); await msSay('<span class="tag">NEXT SHOW</span>' + line); msSet(''); };
+    let line, v;
+    if (n < 0) { line = 'วันนี้โชว์ ' + msB(p.name) + ' อยู่! ขอให้ราบรื่นนะทุกคน 🙏'; v = ['snow']; }
+    else if (n === 0) { line = 'วันนี้แล้ว! ' + msB(p.name) + ' ✨ ทุกคนเก่งมาก'; v = ['stoday']; }
+    else {
+      line = 'อีก ' + msB(n) + ' วันโชว์ ' + msB(p.name) + (left ? ' เหลืองานอีก ' + msB(left) + ' งาน สู้ๆ! 🔥' : ' งานพร้อมแล้ว เก่งมาก! 💯');
+      v = ['sik', N(n), 'sdays'].concat(left ? ['sleft', N(left), 'ssu'] : ['sready']);
+    }
+    return async () => { msSet('point'); await msSay('<span class="tag">NEXT SHOW</span>' + line, 0, v); msSet(''); };
   },
   busy(d) {
     if (!d || !d.people.length) return null;
@@ -2465,7 +2453,7 @@ const MS_ACTS = {
     if (d.load[top] < 3) return null;
     return async () => {
       msSet('wave');
-      await msSay(msB(top) + ' ถืองานอยู่ ' + msB(d.load[top]) + ' งานเลย ใครว่างไปช่วยหน่อยน้า 💪');
+      await msSay(msB(top) + ' ถืองานอยู่ ' + msB(d.load[top]) + ' งานเลย ใครว่างไปช่วยหน่อยน้า 💪', 0, PN([top]).concat(['b1', N(d.load[top]), 'b2']));
       msSet('');
     };
   },
@@ -2476,13 +2464,13 @@ const MS_ACTS = {
       const x = msPickOne(near);
       return async () => {
         if (MS_SP.m && MS_SP.m.anims.cheer) msDo('cheer'); else msSet('jump');
-        await msSay('สู้ๆ ' + msNames(x.t.owners) + '! ' + (x.t.code ? msB(x.t.code) + ' ' : '') + esc(x.t.desc) + ' อีกนิดเดียวเสร็จแล้ว ✌️');
+        await msSay('สู้ๆ ' + msNames(x.t.owners) + '! ' + (x.t.code ? msB(x.t.code) + ' ' : '') + esc(x.t.desc) + ' อีกนิดเดียวเสร็จแล้ว ✌️', 0, ['csu'].concat(PN(x.t.owners), ['cnear']));
         msSet('');
       };
     }
     if (!d.people.length) return null;
     const who = msPickOne(d.people);
-    return async () => { msSet('wave'); await msSay(msB(who) + ' วันนี้ไหวไหม~ พักสายตาบ้างนะ 👀'); msSet(''); };
+    return async () => { msSet('wave'); await msSay(msB(who) + ' วันนี้ไหวไหม~ พักสายตาบ้างนะ 👀', 0, PN([who]).concat(['cok'])); msSet(''); };
   },
   urgent() {
     if (typeof URG === 'undefined' || !URG.length) return null;
@@ -2491,7 +2479,7 @@ const MS_ACTS = {
     return async () => {
       if (!(await msDo('salute'))) msSet('jump');
       await msSay('<span class="tag" style="color:#ff4d6d">URGENT</span>' + (u.code ? msB(u.code) + ' ' : '') + esc(u.desc || u.project || '') +
-        (who.length ? ' ของ ' + msNames(who) : '') + ' ทำก่อนเลย! 🔥');
+        (who.length ? ' ของ ' + msNames(who) : '') + ' ทำก่อนเลย! 🔥', 0, ['u1'].concat(PN(who).length ? ['uof'].concat(PN(who)) : [], ['udo']));
       msSet('');
     };
   },
@@ -2502,7 +2490,7 @@ const MS_ACTS = {
     const ks = Object.keys(by);
     if (!ks.length) return null;
     const who = msPickOne(ks);
-    return async () => { msSet('point'); await msSay(msB(who) + ' มีงานรอตรวจ ' + msB(by[who]) + ' งาน ดูให้หน่อยน้า 👀'); msSet(''); };
+    return async () => { msSet('point'); await msSay(msB(who) + ' มีงานรอตรวจ ' + msB(by[who]) + ' งาน ดูให้หน่อยน้า 👀', 0, PN([who]).concat(['r1', N(by[who]), 'r2'])); msSet(''); };
   },
   credits() {
     let low = null;
@@ -2510,7 +2498,7 @@ const MS_ACTS = {
     if (!low) return null;
     return async () => {
       msSet('');
-      await msSay('เครดิต ' + msB(CR_NAME[low[0]] || low[0].toUpperCase()) + ' บัญชี ' + msB(low[1]) + ' เหลือ ' + msB(Math.round(low[2])) + ' แล้ว หิวจัง… เติมให้หน่อย 🥺');
+      await msSay('เครดิต ' + msB(CR_NAME[low[0]] || low[0].toUpperCase()) + ' บัญชี ' + msB(low[1]) + ' เหลือ ' + msB(Math.round(low[2])) + ' แล้ว หิวจัง… เติมให้หน่อย 🥺', 0, ['cr1', low[0] === 'magnific' ? 'crmag' : 'crhiggs', 'cr2']);
       msSet('');
     };
   },
@@ -2520,10 +2508,10 @@ const MS_ACTS = {
       if (n >= MS_GOAL) {
         msSet('dance happy'); msConfetti();
         msDo('heart', 1500);
-        await msSay('<span class="tag">ภารกิจวันนี้</span>ปิดไปแล้ว ' + msB(n) + ' งาน ครบเป้าแล้ว! เต้นให้เลย 🕺' + msMeter(n));
+        await msSay('<span class="tag">ภารกิจวันนี้</span>ปิดไปแล้ว ' + msB(n) + ' งาน ครบเป้าแล้ว! หนูเต้นให้เลย 🕺' + msMeter(n), 0, ['g1', N(n), 'g2']);
       } else {
         msSet('point');
-        await msSay('<span class="tag">ภารกิจวันนี้</span>ปิดงานให้ได้ ' + msB(MS_GOAL) + ' งาน ตอนนี้ได้ ' + msB(n) + ' แล้ว ครบเมื่อไหร่ผมเต้นให้ดู!' + msMeter(n));
+        await msSay('<span class="tag">ภารกิจวันนี้</span>ปิดงานให้ได้ ' + msB(MS_GOAL) + ' งาน ตอนนี้ได้ ' + msB(n) + ' แล้ว ครบเมื่อไหร่หนูเต้นให้ดู!' + msMeter(n), 0, ['g3', N(MS_GOAL), 'g4', N(n), 'g5']);
       }
       msSet('');
     };
@@ -2533,14 +2521,15 @@ const MS_ACTS = {
       msSet('sleep');
       await msWait(3200);
       msSet('jump');
-      await msSay('อุ๊ย! ไม่ได้หลับนะ แค่พักสายตา 😳', 3200);
+      await msSay('อุ๊ย! ไม่ได้หลับนะ แค่พักสายตา 😳', 3200, ['nap']);
       msSet('');
     };
   },
   dance() {
     return async () => {
       msSet('dance happy');
-      await msSay(msPickOne(['ใครปิดงานถัดไป ได้ดูผมเต้นอีกรอบ 🕺', 'เปิดเพลงหน่อย! งานเยอะก็ต้องมีจังหวะ 🎶', 'ทีม MTRX เก่งที่สุด! ✨']));
+      const dl = msPickOne([['ใครปิดงานถัดไป ได้ดูหนูเต้นอีกรอบ 🕺', 'd1'], ['เปิดเพลงหน่อย! งานเยอะก็ต้องมีจังหวะ 🎶', 'd2'], ['ทีม MTRX เก่งที่สุด! ✨', 'd3']]);
+      await msSay(dl[0], 0, [dl[1]]);
       msSet('');
     };
   },
@@ -2550,11 +2539,12 @@ async function msCelebrate(list) {
   list.forEach(x => { (x.t.owners || []).forEach(o => { if (who.indexOf(o) < 0) who.push(o); }); codes.push(x.t.code || x.t.desc); });
   const n = msGoal(0);
   msSet('jump happy'); msConfetti();
-  await msSay('<span class="tag">เย้!</span>' + msNames(who.slice(0, 3)) + ' ปิด ' + codes.slice(0, 3).map(msB).join(', ') + ' แล้ว 🎉');
+  await msSay('<span class="tag">เย้!</span>' + msNames(who.slice(0, 3)) + ' ปิด ' + codes.slice(0, 3).map(msB).join(', ') + ' แล้ว 🎉', 0, ['yay'].concat(PN(who), ['cel']));
   msSet(n >= MS_GOAL ? 'dance happy' : 'point');
   msDo('heart', 1500);
   await msSay(n >= MS_GOAL ? 'วันนี้ปิดไป ' + msB(n) + ' งาน ครบเป้าแล้ว! 🕺' + msMeter(n)
-                          : 'ภารกิจวันนี้ ' + msB(n) + '/' + msB(MS_GOAL) + ' งาน อีก ' + msB(MS_GOAL - n) + ' งานผมเต้นให้!' + msMeter(n));
+                          : 'ภารกิจวันนี้ ' + msB(n) + '/' + msB(MS_GOAL) + ' งาน อีก ' + msB(MS_GOAL - n) + ' งานหนูเต้นให้!' + msMeter(n), 0,
+              n >= MS_GOAL ? ['c2a', N(n), 'c2b'] : ['c3a', N(n), 'c3b', N(MS_GOAL - n), 'c3c']);
   msSet('');
 }
 function msPick(d) {
