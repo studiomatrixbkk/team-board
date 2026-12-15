@@ -3,7 +3,7 @@
  "h": 280,
  "top": 0.97,
  "glassH": 1000,
- "glassP": 0.2,
+ "glassP": 0.5,
  "anims": {
   "idle": {
    "file": "mimi_front_idle.webp",
