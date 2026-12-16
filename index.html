@@ -843,7 +843,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261215-225802';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261216-100115';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2330,6 +2330,18 @@ async function msDo(k, keep) {
 const MS_CUTE = ['heart', 'spin', 'peace', 'sneeze', 'kiss', 'cheer'];
 function msCute() { return MS_SP.m ? (MS_SP.m.cute || MS_CUTE).filter(k => MS_SP.m.anims[k]) : []; }
 const MS_SKINS = {};
+// TV browsers crash when every sprite sheet sits decoded in memory (all of them ≈ 300 MB),
+// so a visit loads only the sheets it uses and lets them go when it leaves.
+function msWarm(m, keys) {
+  return Promise.all(keys.filter(k => m && m.anims[k]).map(k => new Promise(res => {
+    const im = new Image(); im.onload = im.onerror = () => res(); im.src = m.base + m.anims[k].file;
+    setTimeout(res, 6000);
+  })));
+}
+function msRelease() {
+  [$('msSpr'), $('msGlass')].forEach(el => { const im = el && el.querySelector('img'); if (im) { im.removeAttribute('src'); im.removeAttribute('data-f'); } });
+  MS_SP.cur = '';
+}
 function msUseSkin(m) {
   if (!m || MS_SP.m === m) return;
   MS_SP.m = m; MS_SP.cur = ''; MS_SP.force = '';
@@ -2352,7 +2364,6 @@ function msLoadSprite() {
     fetch('mascot/' + name + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).then(m => {
       if (!m || !m.anims) return;
       m.base = 'mascot/';
-      Object.keys(m.anims).forEach(k => { const im = new Image(); im.src = m.base + m.anims[k].file; });
       MS_SKINS[name] = m;
       if (!MS_SP.m || name === (pin || 'mimi')) msUseSkin(m);
     }).catch(e => console.warn('mascot sprite', e));
@@ -2626,13 +2637,15 @@ async function msVisit() {
   const el = $('mascot');
   try {
     await msQuiet();
-    msUseSkin(msPickSkin());
+    const sk = msPickSkin();
+    await msWarm(sk, ['idle', 'talk', 'walk']);
+    msUseSkin(sk); MS_SP.cur = ''; msAnim('idle');
     const job = MS.q.shift();
     const acts = job ? [() => msCelebrate(job)] : msPick(msData());
     const x = 240 + Math.random() * 1240;
     const glass = MS_SP.m && (MS_DEMO ? MS.demoI % 3 === 1 : Math.random() < (MS_SP.m.glassP || 0.2)) &&
                   Object.keys(MS_SP.m.anims).filter(k => /^glass_/.test(k));
-    if (glass && glass.length) await msGlass(msPickOne(glass));
+    if (glass && glass.length) { const gk = msPickOne(glass); await msWarm(MS_SP.m, [gk]); await msGlass(gk); msRelease(); }
     if (glass && glass.length || Math.random() < 0.3) {   // pop up out of the ticker
       msPlace(x); el.classList.add('on'); msSet('rise'); await msWait(720); msSet('wave'); await msWait(900); msSet('');
     } else {
@@ -2656,6 +2669,7 @@ async function msVisit() {
     else await msMove(MS.x < 960 ? -360 : 2220);
   } catch (e) { console.error('MASCOT', e); }
   el.classList.remove('on'); msSet('');
+  setTimeout(() => { if (!MS.busy) msRelease(); }, 600);
   MS.busy = false;
   if (MS.q.length) setTimeout(msVisit, 3000);
 }
