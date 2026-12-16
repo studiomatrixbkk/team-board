@@ -843,7 +843,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261216-100115';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261216-112144';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -1483,9 +1483,25 @@ function urgPosterHTML(items) {
 // doc = { posters: { [projectCode]: { url, name, by, at } }, updatedAt, updatedBy } — board works fine without it
 let POSTERS = {}, pstTimer = null;
 const IMG_OK = {}, IMGS = {};   // url → true (loaded) / false (failed) / null (loading)
+// posters from the checklist Sheet itself (column B picture → posters/<code>.webp, made by
+// team-board-mascot/posters/sheet_posters.py); a poster set in MTRX OS (Firestore) wins over it.
+// Loaded lazily: only shows that are on screen are fetched (the TV has 1.5 GB RAM).
+let SHEET_POSTERS = {};
+async function loadSheetPosters() {
+  try {
+    const r = await fetch('posters/posters.json?_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json(), m = {};
+    Object.keys((d && d.posters) || {}).forEach(k => { const u = d.posters[k] && d.posters[k].url; if (typeof u === 'string' && /^posters\/[\w.-]+\.webp(\?v=\w+)?$/.test(u)) m[k] = u; });
+    if (JSON.stringify(m) !== JSON.stringify(SHEET_POSTERS)) { SHEET_POSTERS = m; postersChanged(); }
+  } catch (e) { console.warn('sheet posters', e); }
+}
 function posterUrl(p) {
-  const u = p && POSTERS[String(p.code || '').trim()];
-  return u && IMG_OK[u] === true ? u : '';
+  const k = String((p && p.code) || '').trim();
+  const u = POSTERS[k] || SHEET_POSTERS[k];
+  if (!u) return '';
+  if (!(u in IMG_OK)) preloadImg(u);
+  return IMG_OK[u] === true ? u : '';
 }
 function preloadImg(u) {
   if (u in IMG_OK) return;
@@ -1522,6 +1538,7 @@ function postersChanged() {
 }
 function startPosterWatch() {
   if (P.get('demo') === 'posters') return;                   // เดโมใช้โปสเตอร์ปลอม ไม่ฟัง Firestore
+  loadSheetPosters(); setInterval(loadSheetPosters, 10 * 60 * 1000);
   if (!window.firebase || !firebase.firestore) { console.warn('Firebase SDK not loaded — posters off'); return; }
   try {
     if (FB_CONFIG && (!firebase.apps || !firebase.apps.length)) firebase.initializeApp(FB_CONFIG);

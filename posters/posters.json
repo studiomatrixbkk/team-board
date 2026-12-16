@@ -1,0 +1,246 @@
+{
+ "posters": {
+  "017": {
+   "url": "posters/017.webp?v=8a23b5b08d",
+   "name": "017_SIAM SONGKRAN MUSIC FESTIVAL",
+   "src": "8a23b5b08d"
+  },
+  "018": {
+   "url": "posters/018.webp?v=a0fd21ec6d",
+   "name": "018_BILLKIN FEELQUENCY TOUR MACAU",
+   "src": "a0fd21ec6d"
+  },
+  "019": {
+   "url": "posters/019.webp?v=c11bb4b0b6",
+   "name": "019_WHITE PARTY KV",
+   "src": "c11bb4b0b6"
+  },
+  "020": {
+   "url": "posters/020.webp?v=333b09e9fc",
+   "name": "020_THE SHOWCASE FESTIVAL",
+   "src": "333b09e9fc"
+  },
+  "021": {
+   "url": "posters/021.webp?v=7342f29dc1",
+   "name": "021_OLYMPOP",
+   "src": "7342f29dc1"
+  },
+  "022": {
+   "url": "posters/022.webp?v=2c07ea2ded",
+   "name": "022_DISCTOPIA",
+   "src": "2c07ea2ded"
+  },
+  "023": {
+   "url": "posters/023.webp?v=5ae15fa28a",
+   "name": "023_DOGDOX",
+   "src": "5ae15fa28a"
+  },
+  "024": {
+   "url": "posters/024.webp?v=7e17a8d398",
+   "name": "024_HUGO",
+   "src": "7e17a8d398"
+  },
+  "025": {
+   "url": "posters/025.webp?v=3e95934fc1",
+   "name": "025_MOVE ON",
+   "src": "3e95934fc1"
+  },
+  "026": {
+   "url": "posters/026.webp?v=8521789cd6",
+   "name": "026_4EVE UNCHAINED CONCERT",
+   "src": "8521789cd6"
+  },
+  "027": {
+   "url": "posters/027.webp?v=ebbb2dd69b",
+   "name": "027_TITAN",
+   "src": "ebbb2dd69b"
+  },
+  "028": {
+   "url": "posters/028.webp?v=488ba99e02",
+   "name": "028_SILLY FOOLS",
+   "src": "488ba99e02"
+  },
+  "029": {
+   "url": "posters/029.webp?v=9503a6f6de",
+   "name": "029_MILLI TOUR MEXICO",
+   "src": "9503a6f6de"
+  },
+  "030": {
+   "url": "posters/030.webp?v=0dafcf5b88",
+   "name": "030_CENTRAL PRIDE MONTH",
+   "src": "0dafcf5b88"
+  },
+  "031": {
+   "url": "posters/031.webp?v=7476016f88",
+   "name": "031_CLUB30",
+   "src": "7476016f88"
+  },
+  "032": {
+   "url": "posters/032.webp?v=a3b260f0a7",
+   "name": "032_MTERTAINER",
+   "src": "a3b260f0a7"
+  },
+  "033": {
+   "url": "posters/033.webp?v=007277951a",
+   "name": "033_TENCORE 0110",
+   "src": "007277951a"
+  },
+  "034": {
+   "url": "posters/034.webp?v=a32ac455d5",
+   "name": "034_BUS",
+   "src": "a32ac455d5"
+  },
+  "035": {
+   "url": "posters/035.webp?v=e3d537a9b9",
+   "name": "035_SPECTACLE",
+   "src": "e3d537a9b9"
+  },
+  "036": {
+   "url": "posters/036.webp?v=0364c2d5db",
+   "name": "036_NUVO",
+   "src": "0364c2d5db"
+  },
+  "037": {
+   "url": "posters/037.webp?v=4bf28a24d3",
+   "name": "037_VIENTIANE WONDER MUSIC FESTIVAL",
+   "src": "4bf28a24d3"
+  },
+  "038": {
+   "url": "posters/038.webp?v=4ed3a0575b",
+   "name": "038_POND PHUWIN SPACE SOUL-DYSSEY CONCERT",
+   "src": "4ed3a0575b"
+  },
+  "039": {
+   "url": "posters/039.webp?v=25d29cfdbd",
+   "name": "039_MARATHON CONCERT",
+   "src": "25d29cfdbd"
+  },
+  "040": {
+   "url": "posters/040.webp?v=a422c12ba7",
+   "name": "040_SOTUS THE SERIES",
+   "src": "a422c12ba7"
+  },
+  "041": {
+   "url": "posters/041.webp?v=6e5d997be0",
+   "name": "041_1 YEAR CENTRAL PARK",
+   "src": "6e5d997be0"
+  },
+  "042": {
+   "url": "posters/042.webp?v=648e7eb77b",
+   "name": "042_MUT",
+   "src": "648e7eb77b"
+  },
+  "043": {
+   "url": "posters/043.webp?v=9c7fd02f5e",
+   "name": "043_ASANEE-WASAN",
+   "src": "9c7fd02f5e"
+  },
+  "044": {
+   "url": "posters/044.webp?v=648e7eb77b",
+   "name": "044_MUT SVRN",
+   "src": "648e7eb77b"
+  },
+  "045": {
+   "url": "posters/045.webp?v=41897f2d71",
+   "name": "045_ATLAS RISING UP",
+   "src": "41897f2d71"
+  },
+  "047": {
+   "url": "posters/047.webp?v=f44ae47275",
+   "name": "047_PERSES UNCENSORED CONCERT",
+   "src": "f44ae47275"
+  },
+  "048": {
+   "url": "posters/048.webp?v=029c45d14a",
+   "name": "048_MGI 79 COUNTRY",
+   "src": "029c45d14a"
+  },
+  "049": {
+   "url": "posters/049.webp?v=5b805ae36c",
+   "name": "049_OH MY FOURTH",
+   "src": "5b805ae36c"
+  },
+  "050": {
+   "url": "posters/050.webp?v=b7f88750c5",
+   "name": "050_LYKN",
+   "src": "b7f88750c5"
+  },
+  "051": {
+   "url": "posters/051.webp?v=10b0206061",
+   "name": "051_BIG ASS ก่อนตาย",
+   "src": "10b0206061"
+  },
+  "052": {
+   "url": "posters/052.webp?v=4a647cfdcc",
+   "name": "052_NAMTAN FILM FANCON",
+   "src": "4a647cfdcc"
+  },
+  "053": {
+   "url": "posters/053.webp?v=d964de4b0b",
+   "name": "053_ICON PRESENTATION",
+   "src": "d964de4b0b"
+  },
+  "054": {
+   "url": "posters/054.webp?v=6fffab71e5",
+   "name": "054_LIGHT UP MACAO",
+   "src": "6fffab71e5"
+  },
+  "055": {
+   "url": "posters/055.webp?v=09a8891cf1",
+   "name": "055_TATTOO COLOUR STADIUM",
+   "src": "09a8891cf1"
+  },
+  "056": {
+   "url": "posters/056.webp?v=c07d344aba",
+   "name": "056_TENCORE0110 SHANGHAI",
+   "src": "c07d344aba"
+  },
+  "057": {
+   "url": "posters/057.webp?v=8eea5ff4f1",
+   "name": "057_PUN TOUR",
+   "src": "8eea5ff4f1"
+  },
+  "058": {
+   "url": "posters/058.webp?v=fbbedbb3e1",
+   "name": "058_GMMTV STARLYMPICS 2026",
+   "src": "fbbedbb3e1"
+  },
+  "059": {
+   "url": "posters/059.webp?v=e3faff57d8",
+   "name": "059_WILLIAM EST REIGN TOGETHER",
+   "src": "e3faff57d8"
+  },
+  "061": {
+   "url": "posters/061.webp?v=8fc0ed2c71",
+   "name": "061_INK NONT POSTER MODEL",
+   "src": "8fc0ed2c71"
+  },
+  "062": {
+   "url": "posters/062.webp?v=fd306ff8e5",
+   "name": "062_FORTREASURE CONCERT",
+   "src": "fd306ff8e5"
+  },
+  "063": {
+   "url": "posters/063.webp?v=48467a7aa3",
+   "name": "063_JASP.ER TEMPTATION CONCERT",
+   "src": "48467a7aa3"
+  },
+  "064": {
+   "url": "posters/064.webp?v=2bf2662c6f",
+   "name": "064_MGI ALL STAR 2ND",
+   "src": "2bf2662c6f"
+  },
+  "065": {
+   "url": "posters/065.webp?v=1603c44714",
+   "name": "065_CHAINGRAI FLOWER & ART FESTIVAL",
+   "src": "1603c44714"
+  },
+  "066": {
+   "url": "posters/066.webp?v=3e751720c8",
+   "name": "066_WHITE PARTY 2026",
+   "src": "3e751720c8"
+  }
+ },
+ "updatedAt": "2026-12-16T11:21:29",
+ "from": "checklist sheet column B"
+}
