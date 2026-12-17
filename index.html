@@ -729,6 +729,18 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 #world.thud{animation:msThud .45s cubic-bezier(.2,.8,.3,1)}
 @keyframes msThud{0%{transform:none}20%{transform:translate(0,10px) scale(1.006)}45%{transform:translate(-6px,-4px)}70%{transform:translate(4px,2px)}100%{transform:none}}
 #mascot .cf i{position:absolute;width:12px;height:12px;border-radius:2px;opacity:0;animation:burst 1.4s cubic-bezier(.1,.8,.3,1) forwards}
+/* ===== job spots: a job's spot video plays full screen now and then (clips live on the TV app, not GitHub) ===== */
+#spot{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:50;background:#000;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .8s var(--ease),visibility 0s linear .8s}
+#spot.on{opacity:1;visibility:visible;transition:opacity .8s var(--ease),visibility 0s}
+#spot video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+#spot .sl{position:absolute;left:56px;bottom:52px;display:flex;align-items:center;gap:18px;padding:14px 26px 14px 18px;border-radius:20px;
+  background:rgba(5,8,23,.72);border:1px solid var(--card-line);transform:translateY(24px);opacity:0;transition:all .9s var(--ease) .5s}
+#spot.on .sl{transform:none;opacity:1}
+#spot .sl i{width:6px;height:52px;border-radius:3px;background:var(--grad-v);box-shadow:0 0 18px var(--acc-glow)}
+#spot .sl b{display:block;font-size:20px;font-weight:700;letter-spacing:.18em;color:var(--acc)}
+#spot .sl span{display:block;font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+#spot .tag{position:absolute;right:56px;top:46px;font-size:18px;font-weight:700;letter-spacing:.3em;color:var(--muted);opacity:.8}
 </style>
 </head>
 <body>
@@ -833,6 +845,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
   <div id="msGlass"></div>
   <div id="msFx"></div>
   <div id="msVo"></div>
+  <div id="spot"><div class="tag">STUDIO MTRX · WORK</div><div class="sl"><i></i><div><b id="spotCode"></b><span id="spotName"></span></div></div></div>
   <div class="notes" id="notes"></div>
   <div class="toast" id="toast"></div>
 </div>
@@ -843,7 +856,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261216-112144';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261217-085653';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2706,6 +2719,59 @@ function msLoop(first) {
   }, ms);
 }
 if (MS_ON) { msLoadSprite(); msLoop(true); }
+
+// ---- Job spots: a job's spot video full screen every ~15 min (8:00-23:00), one job after another.
+// The TV app MTRX Board keeps the clips and answers spots/... itself (pull_spots.py puts them there);
+// on a normal browser spots.json is not there, so nothing plays. ?demo=spots = every minute, ?spotsound=1 = with sound.
+const SPOT_DEMO = P.get('demo') === 'spots';
+const SPOT_ON = SPOT_DEMO || /MTRXBoard/.test(navigator.userAgent) || P.get('spots') === '1';
+const SPOT_MIN = +(P.get('spotmin') || 15);
+const SP = { list: [], i: +(localStorage.getItem('spotI') || 0), busy: false };
+async function spotLoad() {
+  try {
+    const r = await fetch('spots/spots.json?_=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) SP.list = ((await r.json()).spots || []).filter(x => x && /^[\w.-]+\.mp4$/.test(x.file));
+  } catch (e) { SP.list = []; }
+}
+window.spotPlay = async function (want) {
+  if (SP.busy) return;
+  await spotLoad();
+  if (!SP.list.length) return;
+  let s = want ? SP.list.find(x => x.file.indexOf(want) === 0) : null;
+  if (!s) { s = SP.list[SP.i % SP.list.length]; SP.i++; localStorage.setItem('spotI', SP.i); }
+  for (let w = 0; MS.busy && w < 180; w++) await new Promise(r => setTimeout(r, 1000));   // let Mimi / Sing finish first
+  if (MS.busy || SP.busy) return;
+  SP.busy = true; MS.busy = true;   // no mascot visit while a spot plays
+  const box = $('spot'), v = document.createElement('video');
+  try {
+    $('spotCode').textContent = s.code || '';
+    $('spotName').textContent = s.name || '';
+    v.muted = P.get('spotsound') !== '1'; v.playsInline = true; v.preload = 'auto';
+    v.src = 'spots/' + encodeURIComponent(s.file);
+    box.insertBefore(v, box.firstChild);
+    await new Promise(res => {
+      let done = false; const end = () => { if (!done) { done = true; res(); } };
+      v.onended = end; v.onerror = end;
+      setTimeout(end, ((s.dur || 30) + 15) * 1000);
+      v.onplaying = () => box.classList.add('on');
+      v.play().catch(end);
+    });
+  } catch (e) { console.error('SPOT', e); }
+  box.classList.remove('on');
+  await new Promise(r => setTimeout(r, 900));
+  try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+  v.remove();   // give the video memory back (the TV has 1.5 GB)
+  SP.busy = false; MS.busy = false;
+};
+function spotLoop(first) {
+  const ms = SPOT_DEMO ? (first ? 5000 : 60000) : first ? 3 * 60000 : SPOT_MIN * 60000 * (0.85 + Math.random() * 0.3);
+  setTimeout(async () => {
+    const hh = new Date().getHours();
+    if (SPOT_DEMO || (hh >= 8 && hh < 23)) { try { await spotPlay(); } catch (e) {} }
+    spotLoop(false);
+  }, ms);
+}
+if (SPOT_ON) spotLoop(true);
 
 refresh();
 // ทดสอบโปสเตอร์: ?demo=posters — โปสเตอร์ปลอม (SVG ในเครื่อง ไม่โหลดจากเน็ต) ให้ 3 โชว์ถัดไป
