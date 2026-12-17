@@ -856,7 +856,7 @@ html:not(.fx-full) .pop .sp3,html:not(.fx-full) .pop .twinkle{animation:none}
 <!-- Firebase Hosting's public init script for the STUDIO MTRX OS project (same config Office TV /tv serves) — initializes the default app -->
 <script src="https://stdmtrx-7c89e.web.app/__/firebase/init.js"></script>
 <script>
-const BUILD = '20261217-090749';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
+const BUILD = '20261218-031200';   // เปลี่ยนทุกครั้งที่ deploy — ทีวีเห็นค่าใหม่แล้วจะโหลดหน้าใหม่เอง
 /* ======================= CONFIG (แก้ผ่าน URL ได้ เช่น ?gid=...&refresh=...) ======================= */
 const P = new URLSearchParams(location.search);
 const CFG = {
@@ -2725,7 +2725,7 @@ if (MS_ON) { msLoadSprite(); msLoop(true); }
 // on a normal browser spots.json is not there, so nothing plays. ?demo=spots = every minute; sound on (owner 2026-12-17), ?spotsound=0 = muted, ?spotvol=0.6 = quieter.
 const SPOT_DEMO = P.get('demo') === 'spots';
 const SPOT_ON = SPOT_DEMO || /MTRXBoard/.test(navigator.userAgent) || P.get('spots') === '1';
-const SPOT_MIN = +(P.get('spotmin') || 15);
+const SPOT_MIN = +(P.get('spotmin') || 3);   // owner 2026-12-18: play often (was 15)
 const SP = { list: [], i: +(localStorage.getItem('spotI') || 0), busy: false };
 async function spotLoad() {
   try {
@@ -2764,10 +2764,10 @@ window.spotPlay = async function (want) {
   SP.busy = false; MS.busy = false;
 };
 function spotLoop(first) {
-  const ms = SPOT_DEMO ? (first ? 5000 : 60000) : first ? 3 * 60000 : SPOT_MIN * 60000 * (0.85 + Math.random() * 0.3);
+  const ms = SPOT_DEMO ? (first ? 5000 : 60000) : first ? 30000 : SPOT_MIN * 60000 * (0.85 + Math.random() * 0.3);
   setTimeout(async () => {
     const hh = new Date().getHours();
-    if (SPOT_DEMO || (hh >= 8 && hh < 23)) { try { await spotPlay(); } catch (e) {} }
+    if (SPOT_DEMO || !P.get('spotquiet') || (hh >= 8 && hh < 23)) { try { await spotPlay(); } catch (e) {} }   // all hours now; ?spotquiet=1 = only 08-23
     spotLoop(false);
   }, ms);
 }
